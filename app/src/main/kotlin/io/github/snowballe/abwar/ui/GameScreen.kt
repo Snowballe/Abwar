@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.TextAutoSize
@@ -32,6 +34,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -110,7 +113,7 @@ fun GameScreen(viewModel: AbwarViewModel) {
                         modifier = Modifier
                             .padding(top = 4.dp)
                             .clip(MaterialTheme.shapes.small)
-                            .background(Color.Black.copy(alpha = 0.35f))
+                            .background(AbwarColors.Scrim)
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
@@ -127,15 +130,16 @@ fun GameScreen(viewModel: AbwarViewModel) {
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             style = LocalTextStyle.current.copy(lineHeight = 1.25.em),
-                            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 26.sp),
+                            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 34.sp),
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
                 }
                 Button(
                     onClick = { viewModel.nextCard() },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
-                    modifier = Modifier.align(Alignment.End).height(52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = AbwarColors.GreenDeep),
+                    contentPadding = PaddingValues(horizontal = 32.dp),
+                    modifier = Modifier.align(Alignment.End).height(56.dp),
                 ) {
                     Text(stringResource(R.string.next), fontSize = 18.sp, fontWeight = FontWeight.Black)
                 }
@@ -165,47 +169,73 @@ fun GameScreen(viewModel: AbwarViewModel) {
 @Composable
 private fun Sidebar(viewModel: AbwarViewModel, modifier: Modifier) {
     LazyColumn(
-        modifier.background(Color.Black.copy(alpha = 0.35f)).safeDrawingPadding().padding(8.dp),
+        modifier.background(AbwarColors.Scrim).safeDrawingPadding().padding(horizontal = 12.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        item { Text(stringResource(R.string.scores), color = Color.White, fontWeight = FontWeight.Black) }
+        item { SidebarTitle(stringResource(R.string.scores)) }
         items(viewModel.playerOrder, key = { "joueur:$it" }) { player ->
             ScoreRow(player, viewModel.scores[player] ?: 0, onChange = { viewModel.addSips(player, it) })
         }
         if (viewModel.activeRules.isNotEmpty()) {
-            item {
-                Text(
-                    stringResource(R.string.rules_title),
-                    color = Color.White,
-                    fontWeight = FontWeight.Black,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
+            item { SidebarTitle(stringResource(R.string.rules_title), Modifier.padding(top = 16.dp)) }
             items(viewModel.activeRules, key = { "regle:${it.rule.postedAt}" }) { RuleRow(it) }
         }
     }
 }
 
 @Composable
+private fun SidebarTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        color = Color.White,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Black,
+        letterSpacing = 1.5.sp,
+        modifier = modifier.padding(bottom = 4.dp),
+    )
+}
+
+@Composable
 private fun ScoreRow(player: String, score: Int, onChange: (Int) -> Unit) {
     val addLabel = stringResource(R.string.add_sip, player)
     val removeLabel = stringResource(R.string.remove_sip, player)
+    // Boutons dans les couleurs de l'appli, pas le violet par défaut de Material.
+    val buttonColors = IconButtonDefaults.filledTonalIconButtonColors(
+        containerColor = Color.White.copy(alpha = 0.2f),
+        contentColor = Color.White,
+    )
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        FilledTonalIconButton(onClick = { onChange(-1) }, modifier = Modifier.semantics { contentDescription = removeLabel }) {
-            Text("−", fontWeight = FontWeight.Black)
+        FilledTonalIconButton(
+            onClick = { onChange(-1) },
+            colors = buttonColors,
+            modifier = Modifier.semantics { contentDescription = removeLabel },
+        ) {
+            Text("−", fontSize = 20.sp, fontWeight = FontWeight.Black)
         }
         Text(
             player,
             color = Color.White,
+            fontSize = 16.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
         )
-        Text(" : $score", color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
-        FilledTonalIconButton(onClick = { onChange(1) }, modifier = Modifier.semantics { contentDescription = addLabel }) {
-            Text("+", fontWeight = FontWeight.Black)
+        Text(
+            "$score",
+            color = Color.White,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Black,
+            maxLines = 1,
+            textAlign = TextAlign.End,
+            modifier = Modifier.widthIn(min = 24.dp).padding(end = 4.dp),
+        )
+        FilledTonalIconButton(
+            onClick = { onChange(1) },
+            colors = buttonColors,
+            modifier = Modifier.semantics { contentDescription = addLabel },
+        ) {
+            Text("+", fontSize = 20.sp, fontWeight = FontWeight.Black)
         }
     }
 }
@@ -217,9 +247,9 @@ private fun RuleRow(active: ActiveRule) {
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .background(Color.White.copy(alpha = 0.12f))
-            .padding(6.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
-        Text(active.rule.text, color = Color.White, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(active.rule.text, color = Color.White, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         Text(
             if (active.remainingCards == 0) {
                 stringResource(R.string.rule_last)

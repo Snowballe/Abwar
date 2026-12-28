@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -84,10 +83,11 @@ fun SetupScreen(viewModel: AbwarViewModel) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             item {
+                // Logo détouré : pas de clip, sinon les pointes de l'explosion sont coupées.
                 Image(
                     painterResource(R.drawable.logo),
                     contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.size(120.dp).clip(CircleShape),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp).size(160.dp),
                 )
             }
             item {

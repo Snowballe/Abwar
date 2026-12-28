@@ -3,14 +3,17 @@ package io.github.snowballe.abwar.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -19,15 +22,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.snowballe.abwar.AbwarViewModel
@@ -42,6 +48,9 @@ private val levels = listOf(
     Level(Difficulty.HARD, R.string.difficulty_hard, R.drawable.difficulty_hard, AbwarColors.difficultyTints[2]),
 )
 
+/** Fond des cartes et du titre, assez sombre pour le texte blanc et les teintes sur toute l'image. */
+private val CardScrim = Color.Black.copy(alpha = 0.55f)
+
 @Composable
 fun DifficultyScreen(viewModel: AbwarViewModel) {
     Box(Modifier.fillMaxSize()) {
@@ -51,22 +60,32 @@ fun DifficultyScreen(viewModel: AbwarViewModel) {
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
         )
-        Column(
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                stringResource(R.string.difficulty_title),
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Black,
-            )
-            levels.forEach { level -> LevelCard(level) { viewModel.startGame(level.difficulty) } }
+        // Centré quand tout tient, défilant sinon (petit écran, grande police).
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    stringResource(R.string.difficulty_title),
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Black,
+                    textAlign = TextAlign.Center,
+                    // Même fond que les cartes : le titre tombe souvent sur la glace blanche de l'iceberg.
+                    modifier = Modifier
+                        .padding(bottom = 4.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(CardScrim)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                levels.forEach { level -> LevelCard(level) { viewModel.startGame(level.difficulty) } }
+            }
         }
     }
 }
@@ -75,28 +94,30 @@ fun DifficultyScreen(viewModel: AbwarViewModel) {
 private fun LevelCard(level: Level, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = Color.Black.copy(alpha = 0.55f)),
+        colors = CardDefaults.cardColors(containerColor = CardScrim),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            Modifier.padding(12.dp),
+            Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Image(
                 painterResource(level.image),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.size(96.dp),
+                modifier = Modifier.size(88.dp).clip(MaterialTheme.shapes.small),
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(16.dp))
+            // La fourchette de gorgées est l'information qui décide ; la description vient en second.
             Column {
-                Text(stringResource(level.text), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(R.string.sips_range, level.difficulty.sips.first, level.difficulty.sips.last),
                     color = level.tint,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Black,
                 )
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(level.text), color = Color.White, fontSize = 15.sp, lineHeight = 20.sp)
             }
         }
     }

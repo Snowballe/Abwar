@@ -23,8 +23,11 @@ object AbwarColors {
         Navy,
     )
 
-    /** Teinte de chaque niveau sur l'écran de difficulté. */
-    val difficultyTints = listOf(Color(0xFF10B981), Color(0xFFFF6B35), Red)
+    /** Teinte de chaque niveau, lisible sur les cartes sombres de l'écran de difficulté (contraste ≥ 4,5:1). */
+    val difficultyTints = listOf(Color(0xFF10B981), Color(0xFFFF6B35), Color(0xFFF87171))
+
+    /** Fond translucide des panneaux posés sur une image ou une couleur. */
+    val Scrim = Color.Black.copy(alpha = 0.35f)
 }
 
 private val colorScheme = lightColorScheme(
