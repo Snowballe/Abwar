@@ -1,32 +1,44 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Moteur de jeu en Kotlin pur : aucune API Android ni java.* dans src/main,
-// pour pouvoir le passer tel quel en commonMain (Kotlin Multiplatform).
+// Moteur de jeu en Kotlin pur, partagé : JVM pour l'appli Android, JavaScript pour la version web.
+// commonMain ne peut utiliser aucune API de plateforme : le compilateur JS le vérifie.
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.serialization)
 }
 
-dependencies {
-    api(libs.kotlinx.serialization.json)
-    testImplementation(kotlin("test"))
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
 kotlin {
-    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    jvm {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    }
+    js {
+        browser {
+            testTask { enabled = false }
+        }
+        nodejs()
+        binaries.executable()
+        useEsModules()
+        generateTypeScriptDefinitions()
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.kotlinx.serialization.json)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+    }
 }
 
-tasks.test {
+// Dépôt de Node.js déclaré dans settings.gradle.kts (voir aussi build.gradle.kts à la racine).
+plugins.withType<org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin> {
+    the<org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec>().downloadBaseUrl.set(null as String?)
+}
+
+tasks.named<Test>("jvmTest") {
     useJUnitPlatform()
     val questions = rootProject.layout.projectDirectory.file("app/src/main/assets/questions.json")
     inputs.file(questions)
     systemProperty("abwar.questions", questions.asFile.absolutePath)
-    val mainSources = layout.projectDirectory.dir("src/main")
-    inputs.dir(mainSources)
-    systemProperty("abwar.engineMain", mainSources.asFile.absolutePath)
 }

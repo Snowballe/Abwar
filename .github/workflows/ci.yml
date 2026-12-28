@@ -20,7 +20,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :engine:test :app:lintDebug :app:assembleDebug :app:assembleRelease
+      - run: ./gradlew :engine:allTests :app:lintDebug :app:assembleDebug :app:assembleRelease
       - uses: actions/upload-artifact@v7
         with:
           name: abwar-debug-apk

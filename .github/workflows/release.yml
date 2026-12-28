@@ -35,7 +35,7 @@ jobs:
           ABWAR_VERSION_CODE: ${{ github.run_number }}
         run: |
           export ABWAR_VERSION_NAME="${GITHUB_REF_NAME#v}"
-          ./gradlew :engine:test :app:assembleRelease
+          ./gradlew :engine:allTests :app:assembleRelease
           APK=app/build/outputs/apk/release/app-release.apk
           test -f "$APK" || { echo "APK signé absent : vérifier les secrets ABWAR_*"; exit 1; }
           cp "$APK" "Abwar-${GITHUB_REF_NAME}.apk"

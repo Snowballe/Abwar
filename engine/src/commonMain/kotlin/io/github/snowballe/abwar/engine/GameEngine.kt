@@ -136,7 +136,7 @@ class GameEngine private constructor(
         val normalized = Players.of(active + name).names.last()
         active += normalized
         // Un joueur revenu retrouve son score ; un nouveau part de 0.
-        scores.putIfAbsent(normalized, 0)
+        scores.getOrPut(normalized) { 0 }
         // Aligné sur le moins cité pour ne pas être visé à chaque carte pour rattraper son retard.
         citations[normalized] = active.minOf { citations[it] ?: 0 }
         return null

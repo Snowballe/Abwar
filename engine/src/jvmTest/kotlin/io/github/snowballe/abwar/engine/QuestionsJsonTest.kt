@@ -47,4 +47,27 @@ class QuestionsJsonTest {
             CardLoader.parse("""[{"id":1,"question":"a"},{"id":1,"question":"b"}]""")
         }
     }
+
+    @Test
+    fun customCardsPlayAlongsideTheOfficialDeck() {
+        val official = cards
+        val custom = CustomDeck.toCards(
+            listOf(CardDraft("  %plr% boit %gog%  "), CardDraft("Pendant 2 cartes, %plr% chuchote", durationCards = 2)),
+        )
+        assertEquals(listOf(100_000, 100_001), custom.map { it.id })
+        assertEquals("%plr% boit %gog%", custom[0].text)
+        val all = official + custom
+        assertEquals(all.size, all.map { it.id }.toSet().size, "aucun id en double")
+        assertTrue(official.all { it.id < CustomDeck.FIRST_ID })
+
+        var seenCustom = false
+        repeat(200) { seed ->
+            val engine = GameEngine(all, Players.of("Paul", "Léa", "Zoé"), Difficulty.MEDIUM, Random(seed))
+            generateSequence { engine.next() }.forEach { drawn ->
+                if (drawn.card.id >= CustomDeck.FIRST_ID) seenCustom = true
+                assertTrue(PLAYER_TAG !in drawn.text && SIPS_TAG !in drawn.text)
+            }
+        }
+        assertTrue(seenCustom, "les cartes perso sortent en partie")
+    }
 }
