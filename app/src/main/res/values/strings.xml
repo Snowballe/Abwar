@@ -125,7 +125,31 @@
         <item>« Un joueur » place un joueur tiré au hasard dans la partie. Plusieurs joueurs dans une même carte sont toujours des personnes différentes (3 au maximum).</item>
         <item>« Des gorgées » place un nombre de gorgées qui dépend de la difficulté choisie au début de la partie.</item>
         <item>« Règle qui dure » garde la carte dans la colonne des règles pendant le nombre de cartes choisi.</item>
-        <item>« Partager mes cartes » les envoie par message. Ton pote copie le message, ouvre Mes cartes, touche Importer et colle.</item>
+        <item>« Partager mes cartes » les envoie par message. Ton pote partage ce message vers Abwar (ou le copie, ouvre Mes cartes, touche Importer et colle).</item>
         <item>Après un import, rien à retoucher : les joueurs et les gorgées sont déjà dans les cartes.</item>
     </string-array>
+    <string name="length_title">DURÉE</string>
+    <string name="length_short">Courte</string>
+    <string name="length_normal">Normale</string>
+    <string name="length_endless">Sans fin</string>
+    <string name="length_cards" tools:ignore="PluralsCandidate">%1$d cartes</string>
+    <string name="length_endless_hint">∞</string>
+    <string name="card_counter_endless">%1$d</string>
+    <string name="end_game">Terminer</string>
+    <string name="end_game_title">Terminer la partie ?</string>
+    <string name="end_game_message">On passe au classement final.</string>
+    <string name="panel_button">Scores · Règles</string>
+    <plurals name="panel_rules_badge">
+        <item quantity="one">%1$d règle en cours</item>
+        <item quantity="many">%1$d règles en cours</item>
+        <item quantity="other">%1$d règles en cours</item>
+    </plurals>
+    <string name="join_player">+ joueur</string>
+    <string name="join_title">Nouveau joueur</string>
+    <string name="join_hint">Prénom</string>
+    <string name="join_confirm">Ajouter</string>
+    <string name="leave_player">Faire partir %1$s</string>
+    <string name="leave_title">%1$s s\'en va ?</string>
+    <string name="leave_message">Il ou elle ne sera plus cité, mais garde son score au classement final.</string>
+    <string name="leave_confirm">Faire partir</string>
 </resources>

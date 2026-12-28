@@ -52,6 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -134,6 +135,8 @@ private fun CardList(viewModel: AbwarViewModel, labels: TagLabels, onEdit: (Int)
     val context = LocalContext.current
     var importing by rememberSaveable { mutableStateOf(false) }
     var helping by rememberSaveable { mutableStateOf(false) }
+    // Texte reçu par le menu Partager : la confirmation d'import s'ouvre d'elle-même.
+    LaunchedEffect(viewModel.pendingImport) { if (viewModel.pendingImport != null) importing = true }
 
     val deletedMessage = stringResource(R.string.cards_deleted)
     val undoLabel = stringResource(R.string.cards_undo)
@@ -226,8 +229,11 @@ private fun CardList(viewModel: AbwarViewModel, labels: TagLabels, onEdit: (Int)
     if (importing) {
         val summary = importSummary()
         ImportDialog(
-            onImport = { text -> viewModel.importCards(text)?.also { importing = false; announce(summary(it)) } != null },
-            onDismiss = { importing = false },
+            initial = viewModel.pendingImport,
+            onImport = { text ->
+                viewModel.importCards(text)?.also { importing = false; viewModel.clearPendingImport(); announce(summary(it)) } != null
+            },
+            onDismiss = { importing = false; viewModel.clearPendingImport() },
         )
     }
 }
@@ -364,8 +370,8 @@ private fun Notice(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ImportDialog(onImport: (String) -> Boolean, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf("") }
+private fun ImportDialog(initial: String?, onImport: (String) -> Boolean, onDismiss: () -> Unit) {
+    var text by rememberSaveable(initial) { mutableStateOf(initial.orEmpty()) }
     var failed by rememberSaveable { mutableStateOf(false) }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()

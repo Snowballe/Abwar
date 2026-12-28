@@ -24,6 +24,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +41,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import io.github.snowballe.abwar.AbwarViewModel
 import io.github.snowballe.abwar.R
 import io.github.snowballe.abwar.engine.Difficulty
+import io.github.snowballe.abwar.engine.GameLength
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -96,7 +102,63 @@ fun DifficultyScreen(viewModel: AbwarViewModel) {
                         .background(CardScrim)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
+                LengthChoice(viewModel.gameLength, viewModel::chooseLength)
                 levels.forEach { level -> LevelCard(level) { viewModel.startGame(level.difficulty) } }
+            }
+        }
+    }
+}
+
+/** Courte, normale ou sans fin, choisie avant la difficulté (le tap sur une difficulté lance la partie). */
+@Composable
+private fun LengthChoice(selected: GameLength, onSelect: (GameLength) -> Unit) {
+    val options = listOf(
+        GameLength.SHORT to stringResource(R.string.length_short),
+        GameLength.NORMAL to stringResource(R.string.length_normal),
+        GameLength.ENDLESS to stringResource(R.string.length_endless),
+    )
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(CardScrim)
+            .padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.length_title),
+            color = Color.White,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 1.5.sp,
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(Modifier.height(8.dp))
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            options.forEachIndexed { i, (length, label) ->
+                SegmentedButton(
+                    selected = length == selected,
+                    onClick = { onSelect(length) },
+                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = Color.White,
+                        activeContentColor = AbwarColors.GreenDeep,
+                        inactiveContainerColor = Color.Transparent,
+                        inactiveContentColor = Color.White,
+                        activeBorderColor = Color.White,
+                        inactiveBorderColor = Color.White.copy(alpha = 0.7f),
+                    ),
+                    label = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(label, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(
+                                length.cards?.let { stringResource(R.string.length_cards, it) } ?: stringResource(R.string.length_endless_hint),
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                            )
+                        }
+                    },
+                )
             }
         }
     }

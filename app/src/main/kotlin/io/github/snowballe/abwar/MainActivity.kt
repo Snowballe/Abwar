@@ -1,5 +1,6 @@
 package io.github.snowballe.abwar
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -19,6 +20,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Recréée (savedInstanceState non null) ou relancée depuis les récents : l'intent a déjà été traité.
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) receive(intent)
         setContent {
             AbwarTheme {
                 BackHandler(enabled = viewModel.screen in BACK_TO_SETUP) {
@@ -33,6 +36,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        receive(intent)
+    }
+
+    /** Texte reçu par le menu Partager : ouvre l'import de « Mes cartes ». */
+    private fun receive(intent: Intent) {
+        if (intent.action != Intent.ACTION_SEND || intent.type?.startsWith("text/") != true) return
+        intent.getStringExtra(Intent.EXTRA_TEXT)?.let(viewModel::receiveShared)
     }
 
     private companion object {

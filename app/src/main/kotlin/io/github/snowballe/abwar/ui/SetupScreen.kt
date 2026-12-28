@@ -1,6 +1,15 @@
 package io.github.snowballe.abwar.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,10 +20,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -46,7 +53,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -64,85 +70,52 @@ fun SetupScreen(viewModel: AbwarViewModel) {
     val newFieldFocus = remember { FocusRequester() }
     var focusLast by remember { mutableStateOf(false) }
 
-    Column(
+    val logo: @Composable (Modifier) -> Unit = { modifier ->
+        // Logo détouré : pas de clip, sinon les pointes de l'explosion sont coupées.
+        Image(painterResource(R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = modifier)
+    }
+    val players: @Composable (Modifier, Boolean) -> Unit = { modifier, withLogo ->
+        PlayerList(
+            viewModel,
+            listState,
+            newFieldFocus,
+            header = if (withLogo) {
+                { logo(Modifier.padding(top = 8.dp, bottom = 4.dp).size(160.dp)) }
+            } else {
+                null
+            },
+            onAdd = { viewModel.addPlayer(); focusLast = true },
+            modifier = modifier,
+        )
+    }
+    val actions: @Composable () -> Unit = {
+        SetupActions(viewModel, onPlay = { if (viewModel.confirmPlayers()) focusManager.clearFocus() })
+    }
+
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(AbwarColors.GreenDark, AbwarColors.GreenDeep)))
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding()
-            .padding(horizontal = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .imePadding(),
     ) {
-        // Logo et titre dans la liste : ils défilent quand le clavier réduit la place.
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            item {
-                // Logo détouré : pas de clip, sinon les pointes de l'explosion sont coupées.
-                Image(
-                    painterResource(R.drawable.logo),
-                    contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp).size(160.dp),
-                )
-            }
-            item {
-                Text(
-                    stringResource(R.string.players_title, viewModel.playerNames.count { it.isNotBlank() }),
-                    color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            itemsIndexed(viewModel.playerNames) { index, name ->
-                val isLast = index == viewModel.playerNames.lastIndex
-                PlayerField(
-                    index = index,
-                    name = name,
-                    onNameChange = { viewModel.renamePlayer(index, it) },
-                    onRemove = { viewModel.removePlayer(index) }.takeIf { viewModel.playerNames.size > 1 },
-                    modifier = if (isLast) Modifier.focusRequester(newFieldFocus) else Modifier,
-                )
-            }
-            item {
-                TextButton(
-                    onClick = {
-                        viewModel.addPlayer()
-                        focusLast = true
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
-                    Text(stringResource(R.string.add_player), color = Color.White)
+        if (maxWidth > maxHeight) {
+            // Paysage : le logo à gauche ne prend plus la hauteur de la liste des joueurs.
+            Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(0.4f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    logo(Modifier.padding(16.dp).sizeIn(maxWidth = 220.dp, maxHeight = 220.dp).fillMaxSize())
+                }
+                Column(Modifier.weight(0.6f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    players(Modifier.weight(1f).fillMaxWidth(), false)
+                    actions()
                 }
             }
-        }
-        viewModel.playersError?.let { error ->
-            Text(
-                errorText(error),
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(AbwarColors.Red)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-        Button(
-            onClick = { if (viewModel.confirmPlayers()) focusManager.clearFocus() },
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = AbwarColors.GreenDeep),
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-        ) {
-            Text(stringResource(R.string.play), fontSize = 20.sp, fontWeight = FontWeight.Black)
-        }
-        TextButton(onClick = viewModel::openCards, modifier = Modifier.padding(vertical = 4.dp)) {
-            Text(stringResource(R.string.my_cards_button, viewModel.customCards.size), color = Color.White)
+        } else {
+            Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                // Logo et titre dans la liste : ils défilent quand le clavier réduit la place.
+                players(Modifier.weight(1f).fillMaxWidth(), true)
+                actions()
+            }
         }
     }
 
@@ -154,6 +127,78 @@ fun SetupScreen(viewModel: AbwarViewModel) {
             runCatching { newFieldFocus.requestFocus() }
             focusLast = false
         }
+    }
+}
+
+@Composable
+private fun PlayerList(
+    viewModel: AbwarViewModel,
+    listState: LazyListState,
+    newFieldFocus: FocusRequester,
+    header: (@Composable () -> Unit)?,
+    onAdd: () -> Unit,
+    modifier: Modifier,
+) {
+    LazyColumn(
+        state = listState,
+        modifier = modifier,
+        contentPadding = PaddingValues(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (header != null) item { header() }
+        item {
+            Text(
+                stringResource(R.string.players_title, viewModel.playerNames.count { it.isNotBlank() }),
+                color = Color.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        itemsIndexed(viewModel.playerNames) { index, name ->
+            val isLast = index == viewModel.playerNames.lastIndex
+            PlayerField(
+                index = index,
+                name = name,
+                onNameChange = { viewModel.renamePlayer(index, it) },
+                onRemove = { viewModel.removePlayer(index) }.takeIf { viewModel.playerNames.size > 1 },
+                modifier = if (isLast) Modifier.focusRequester(newFieldFocus) else Modifier,
+            )
+        }
+        item {
+            TextButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
+                Text(stringResource(R.string.add_player), color = Color.White)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetupActions(viewModel: AbwarViewModel, onPlay: () -> Unit) {
+    val errorTexts = playersErrorTexts()
+    viewModel.playersError?.let { error ->
+        Text(
+            errorTexts(error),
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .clip(MaterialTheme.shapes.small)
+                .background(AbwarColors.Red)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+        )
+    }
+    Spacer(Modifier.height(8.dp))
+    Button(
+        onClick = onPlay,
+        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = AbwarColors.GreenDeep),
+        modifier = Modifier.fillMaxWidth().height(56.dp),
+    ) {
+        Text(stringResource(R.string.play), fontSize = 20.sp, fontWeight = FontWeight.Black)
+    }
+    TextButton(onClick = viewModel::openCards, modifier = Modifier.padding(vertical = 4.dp)) {
+        Text(stringResource(R.string.my_cards_button, viewModel.customCards.size), color = Color.White)
     }
 }
 
@@ -193,9 +238,15 @@ private fun PlayerField(
     }
 }
 
+/** Messages des erreurs de joueurs, partagés par l'accueil et l'ajout en cours de partie. */
 @Composable
-private fun errorText(error: PlayersError): String = when (error) {
-    PlayersError.EmptyName -> stringResource(R.string.error_empty_name)
-    is PlayersError.Duplicate -> stringResource(R.string.error_duplicate_name, error.name)
-    is PlayersError.TooFew -> pluralStringResource(R.plurals.error_min_players, error.min, error.min)
+internal fun playersErrorTexts(): (PlayersError) -> String {
+    val res = LocalResources.current
+    return { error ->
+        when (error) {
+            PlayersError.EmptyName -> res.getString(R.string.error_empty_name)
+            is PlayersError.Duplicate -> res.getString(R.string.error_duplicate_name, error.name)
+            is PlayersError.TooFew -> res.getQuantityString(R.plurals.error_min_players, error.min, error.min)
+        }
+    }
 }
