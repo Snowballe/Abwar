@@ -17,7 +17,7 @@ plugins.withType<org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin> {
     the<org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension>().apply {
         resolution("serialize-javascript", "^7.1.7")
         resolution("minimatch", "^11.0.28")
-        resolution("glob", "^13.0.7")
+        resolution("glob", "^15.0.17")
         resolution("diff", "^8.0.3")
     }
 }
