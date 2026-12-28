@@ -12,7 +12,7 @@ class Players private constructor(val names: List<String>) {
     val size: Int get() = names.size
 
     companion object {
-        const val MIN_PLAYERS = 2
+        const val MIN_PLAYERS = 3
 
         /** Première erreur trouvée dans [names], ou null s'ils forment une partie valide. */
         fun validate(names: List<String>): PlayersError? {

@@ -82,7 +82,7 @@ class CustomCardsTest {
 
         var seenCustom = false
         repeat(200) { seed ->
-            val engine = GameEngine(all, Players.of("Paul", "Léa"), Difficulty.MEDIUM, Random(seed))
+            val engine = GameEngine(all, Players.of("Paul", "Léa", "Zoé"), Difficulty.MEDIUM, Random(seed))
             generateSequence { engine.next() }.forEach { drawn ->
                 if (drawn.card.id >= CustomDeck.FIRST_ID) seenCustom = true
                 assertTrue(PLAYER_TAG !in drawn.text && SIPS_TAG !in drawn.text)

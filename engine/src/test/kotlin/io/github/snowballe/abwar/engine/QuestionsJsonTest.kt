@@ -23,15 +23,15 @@ class QuestionsJsonTest {
     }
 
     @Test
-    fun twoPlayerGamesNeverCrashNorCiteTooManyPlayers() {
-        val players = Players.of("Paul", "Léa")
+    fun smallestGamesNeverCrashNorCiteTooManyPlayers() {
+        val players = Players.of("Paul", "Léa", "Zoé")
         repeat(500) { seed ->
             val engine = GameEngine(cards, players, Difficulty.HARD, Random(seed))
             var count = 0
             while (true) {
                 val drawn = engine.next() ?: break
                 count++
-                assertTrue(drawn.card.requiredPlayers <= 2)
+                assertTrue(drawn.card.requiredPlayers <= 3)
                 assertEquals(drawn.players.size, drawn.players.toSet().size)
                 assertTrue(PLAYER_TAG !in drawn.text && SIPS_TAG !in drawn.text)
             }

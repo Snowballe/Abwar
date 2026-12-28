@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -63,6 +65,7 @@ import io.github.snowballe.abwar.AbwarViewModel
 import io.github.snowballe.abwar.R
 import io.github.snowballe.abwar.engine.PlayersError
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SetupScreen(viewModel: AbwarViewModel) {
     val focusManager = LocalFocusManager.current
@@ -88,8 +91,10 @@ fun SetupScreen(viewModel: AbwarViewModel) {
             modifier = modifier,
         )
     }
+    // Clavier ouvert : les boutons s'effacent pour laisser la place aux champs, ils reviennent à sa fermeture.
+    val keyboardOpen = WindowInsets.isImeVisible
     val actions: @Composable () -> Unit = {
-        SetupActions(viewModel, onPlay = { if (viewModel.confirmPlayers()) focusManager.clearFocus() })
+        if (!keyboardOpen) SetupActions(viewModel, onPlay = { if (viewModel.confirmPlayers()) focusManager.clearFocus() })
     }
 
     BoxWithConstraints(

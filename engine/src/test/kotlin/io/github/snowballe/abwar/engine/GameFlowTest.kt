@@ -40,7 +40,7 @@ class GameFlowTest {
     fun recentlySeenCardsComeLast() {
         val cards = (1..80).map { Card(it, "Carte $it") }
         val seen = (1..50).toSet()
-        val drawn = drawAll(GameEngine(cards, Players.of("A", "B"), Difficulty.EASY, Random(3), recentlySeen = seen))
+        val drawn = drawAll(GameEngine(cards, Players.of("A", "B", "Z"), Difficulty.EASY, Random(3), recentlySeen = seen))
         assertEquals((51..80).toSet(), drawn.take(30).map { it.card.id }.toSet(), "les 30 cartes jamais vues d'abord")
         assertEquals(50, drawn.size)
     }
@@ -48,17 +48,17 @@ class GameFlowTest {
     @Test
     fun drawnCardIdsFeedTheNextGame() {
         val cards = (1..120).map { Card(it, "Carte $it") }
-        val first = GameEngine(cards, Players.of("A", "B"), Difficulty.EASY, Random(4)).also { drawAll(it) }
+        val first = GameEngine(cards, Players.of("A", "B", "Z"), Difficulty.EASY, Random(4)).also { drawAll(it) }
         val seen = first.drawnCardIds().toSet()
         assertEquals(50, seen.size)
-        val second = drawAll(GameEngine(cards, Players.of("A", "B"), Difficulty.EASY, Random(5), recentlySeen = seen))
+        val second = drawAll(GameEngine(cards, Players.of("A", "B", "Z"), Difficulty.EASY, Random(5), recentlySeen = seen))
         assertTrue(second.none { it.card.id in seen })
     }
 
     @Test
     fun minDifficultyFiltersCards() {
         val cards = listOf(Card(1, "Doux"), Card(2, "Moyen", minDifficulty = Difficulty.MEDIUM), Card(3, "Dur", minDifficulty = Difficulty.HARD))
-        fun ids(d: Difficulty) = drawAll(GameEngine(cards, Players.of("A", "B"), d, Random(0))).map { it.card.id }.toSet()
+        fun ids(d: Difficulty) = drawAll(GameEngine(cards, Players.of("A", "B", "Z"), d, Random(0))).map { it.card.id }.toSet()
         assertEquals(setOf(1), ids(Difficulty.EASY))
         assertEquals(setOf(1, 2), ids(Difficulty.MEDIUM))
         assertEquals(setOf(1, 2, 3), ids(Difficulty.HARD))
@@ -66,36 +66,36 @@ class GameFlowTest {
 
     @Test
     fun playerJoiningMidGameIsCitedAndCardsForMorePlayersOpenUp() {
-        val cards = (1..30).map(::solo) + (31..60).map { Card(it, "%plr%, %plr% et %plr% trinquent") }
-        val engine = GameEngine(cards, Players.of("A", "B"), Difficulty.EASY, Random(6))
-        repeat(10) { assertTrue(engine.next()!!.card.id <= 30, "pas de carte à 3 avec 2 joueurs") }
+        val cards = (1..30).map(::solo) + (31..60).map { Card(it, "%plr%, %plr%, %plr% et %plr% trinquent") }
+        val engine = GameEngine(cards, Players.of("A", "B", "Z"), Difficulty.EASY, Random(6))
+        repeat(10) { assertTrue(engine.next()!!.card.id <= 30, "pas de carte à 4 avec 3 joueurs") }
         assertNull(engine.addPlayer("C"))
         assertEquals(PlayersError.Duplicate("C"), engine.addPlayer("c"))
-        assertEquals(listOf("A", "B", "C"), engine.players)
+        assertEquals(listOf("A", "B", "Z", "C"), engine.players)
         val rest = drawAll(engine)
-        assertTrue(rest.any { it.card.id > 30 }, "les cartes à 3 sortent")
+        assertTrue(rest.any { it.card.id > 30 }, "les cartes à 4 sortent")
         assertTrue(rest.any { "C" in it.players })
         assertEquals(50, engine.cardsDrawn)
     }
 
     @Test
     fun playerLeavingKeepsScoreButIsNoLongerCited() {
-        val engine = GameEngine((1..60).map(::solo), Players.of("A", "B", "C"), Difficulty.EASY, Random(7))
+        val engine = GameEngine((1..60).map(::solo), Players.of("A", "B", "C", "D"), Difficulty.EASY, Random(7))
         engine.next()
-        engine.addSips("C", 4)
-        assertNull(engine.removePlayer("C"))
-        assertEquals(PlayersError.TooFew(2), engine.removePlayer("B"))
-        assertTrue(drawAll(engine).none { "C" in it.players })
-        assertEquals(4, engine.results().first { it.name == "C" }.sipsDrunk)
-        assertNull(engine.addPlayer("C"))
-        assertEquals(4, engine.score("C"), "un joueur revenu retrouve son score")
+        engine.addSips("D", 4)
+        assertNull(engine.removePlayer("D"))
+        assertEquals(PlayersError.TooFew(3), engine.removePlayer("B"))
+        assertTrue(drawAll(engine).none { "D" in it.players })
+        assertEquals(4, engine.results().first { it.name == "D" }.sipsDrunk)
+        assertNull(engine.addPlayer("D"))
+        assertEquals(4, engine.score("D"), "un joueur revenu retrouve son score")
     }
 
     @Test
     fun gameLengths() {
         val cards = (1..40).map { Card(it, "Carte $it") }
-        assertEquals(25, drawAll(GameEngine(cards, Players.of("A", "B"), Difficulty.EASY, Random(8), maxCards = GameLength.SHORT.cards)).size)
-        val endless = GameEngine(cards, Players.of("A", "B"), Difficulty.EASY, Random(8), maxCards = GameLength.ENDLESS.cards)
+        assertEquals(25, drawAll(GameEngine(cards, Players.of("A", "B", "Z"), Difficulty.EASY, Random(8), maxCards = GameLength.SHORT.cards)).size)
+        val endless = GameEngine(cards, Players.of("A", "B", "Z"), Difficulty.EASY, Random(8), maxCards = GameLength.ENDLESS.cards)
         val ids = List(130) { assertNotNull(endless.next()).card.id }
         assertNull(endless.totalCards)
         assertTrue(!endless.isOver)
@@ -128,7 +128,7 @@ class GameFlowTest {
     @Test
     fun restoreSurvivesADeletedCustomCard() {
         val cards = (1..60).map(::solo) + Card(100_000, "Perso %plr%")
-        val engine = GameEngine(cards, Players.of("A", "B"), Difficulty.EASY, Random(10), recentlySeen = (1..60).toSet())
+        val engine = GameEngine(cards, Players.of("A", "B", "Z"), Difficulty.EASY, Random(10), recentlySeen = (1..60).toSet())
         val first = engine.next()!!
         assertEquals(100_000, first.card.id, "la carte perso jamais vue sort en premier")
         val restored = GameEngine.restore(engine.snapshot(), cards.dropLast(1), Random(0))

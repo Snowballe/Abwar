@@ -66,6 +66,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -112,9 +115,9 @@ fun GameScreen(viewModel: AbwarViewModel) {
     var leaving by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler { confirmQuit = true }
 
-    val drawn = viewModel.card ?: return
+    val drawn = viewModel.card
     val background = animateColorAsState(
-        drawn.card.backgroundColor?.let { runCatching { Color(it.toColorInt()) }.getOrNull() }
+        drawn?.card?.backgroundColor?.let { runCatching { Color(it.toColorInt()) }.getOrNull() }
             ?: AbwarColors.cardBackgrounds[viewModel.cardNumber % AbwarColors.cardBackgrounds.size],
         label = "fond",
     )
@@ -126,7 +129,7 @@ fun GameScreen(viewModel: AbwarViewModel) {
         if (maxWidth > maxHeight) {
             // Couleur lue au dessin : le fondu ne recompose pas l'écran à chaque image.
             Row(Modifier.fillMaxSize().drawBehind { drawRect(background.value) }) {
-                CardArea(viewModel, onQuit = { confirmQuit = true }, onPanel = null, modifier = Modifier.weight(1f).fillMaxHeight())
+                CardArea(viewModel, onQuit = { confirmQuit = true }, onPanel = null, landscape = true, modifier = Modifier.weight(1f).fillMaxHeight())
                 Box(
                     Modifier
                         .fillMaxHeight()
@@ -140,6 +143,7 @@ fun GameScreen(viewModel: AbwarViewModel) {
                 viewModel,
                 onQuit = { confirmQuit = true },
                 onPanel = { panelOpen = true },
+                landscape = false,
                 modifier = Modifier.fillMaxSize().drawBehind { drawRect(background.value) },
             )
         }
@@ -166,12 +170,15 @@ fun GameScreen(viewModel: AbwarViewModel) {
     }
 }
 
-/** Carte : barre du haut, texte, règles terminées, et la bande SUIVANT sur toute la largeur. */
+/**
+ * Carte : barre du haut, texte, règles terminées, et SUIVANT. Sans carte tirée, la question
+ * « Tout le monde est prêt ? » attend que la table soit prête.
+ */
 @Composable
-private fun CardArea(viewModel: AbwarViewModel, onQuit: () -> Unit, onPanel: (() -> Unit)?, modifier: Modifier) {
-    val drawn = viewModel.card ?: return
+private fun CardArea(viewModel: AbwarViewModel, onQuit: () -> Unit, onPanel: (() -> Unit)?, landscape: Boolean, modifier: Modifier) {
+    val drawn = viewModel.card
     Box(modifier) {
-        drawn.card.backgroundAsset?.let { path -> AssetBackground(path) }
+        drawn?.card?.backgroundAsset?.let { path -> AssetBackground(path) }
         Column(Modifier.fillMaxSize()) {
             Column(
                 Modifier
@@ -181,9 +188,9 @@ private fun CardArea(viewModel: AbwarViewModel, onQuit: () -> Unit, onPanel: (()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 TopBar(viewModel, onQuit, onPanel)
-                if (drawn.expiredRules.isNotEmpty()) {
+                if (drawn != null && drawn.expiredRules.isNotEmpty()) {
                     Text(
-                        stringResource(R.string.rule_ended, drawn.expiredRules.joinToString(" · ") { it.text }),
+                        stringResource(R.string.rule_ended, drawn.expiredRules.joinToString(" · ") { it.text.replace("**", "") }),
                         color = Color.White,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -202,7 +209,7 @@ private fun CardArea(viewModel: AbwarViewModel, onQuit: () -> Unit, onPanel: (()
                 ) { current ->
                     Box(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                         Text(
-                            current.text,
+                            current?.let { cardText(it.text) } ?: AnnotatedString(stringResource(R.string.everyone_ready)),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
@@ -213,7 +220,7 @@ private fun CardArea(viewModel: AbwarViewModel, onQuit: () -> Unit, onPanel: (()
                     }
                 }
             }
-            NextBand(onClick = { viewModel.nextCard() })
+            NextBand(landscape, onClick = { viewModel.nextCard() })
         }
     }
 }
@@ -234,7 +241,7 @@ private fun TopBar(viewModel: AbwarViewModel, onQuit: () -> Unit, onPanel: (() -
             PanelButton(viewModel.activeRules.size, onPanel)
             Spacer(Modifier.width(8.dp))
         }
-        Text(
+        if (viewModel.card != null) Text(
             viewModel.totalCards?.let { stringResource(R.string.card_counter, viewModel.cardNumber, it) }
                 ?: stringResource(R.string.card_counter_endless, viewModel.cardNumber),
             color = Color.White,
@@ -264,16 +271,23 @@ private fun PanelButton(rules: Int, onClick: () -> Unit) {
 }
 
 /** Toute la bande du bas est le bouton : on peut la toucher sans viser. */
+/**
+ * SUIVANT. En portrait, la bande du bas sur toute la largeur. En paysage, un bouton arrondi décollé
+ * des bords : tenu à deux mains, un pouce sur le bord ne doit pas faire passer une carte.
+ */
 @Composable
-private fun NextBand(onClick: () -> Unit) {
+private fun NextBand(landscape: Boolean, onClick: () -> Unit) {
+    val shape = if (landscape) RoundedCornerShape(percent = 50) else RectangleShape
     Box(
         Modifier
+            .then(if (landscape) Modifier.navigationBarsPadding().padding(start = 32.dp, end = 24.dp, bottom = 12.dp) else Modifier)
             .fillMaxWidth()
+            .clip(shape)
             .background(Color.White)
             .clickable(role = Role.Button, onClick = onClick)
-            .navigationBarsPadding()
+            .then(if (landscape) Modifier else Modifier.navigationBarsPadding())
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-            .heightIn(min = 72.dp),
+            .heightIn(min = if (landscape) 60.dp else 72.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

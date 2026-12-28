@@ -270,13 +270,20 @@ class GameEngine private constructor(
             return (fresh.shuffled(random) + seen.shuffled(random)).toMutableList()
         }
 
+        private val sipsWord = Regex(Regex.escape(SIPS_TAG) + """(\s+)(gorgée|goulette)s\b""")
+
+        /** `%gog%` devient le nombre ; « 1 gorgées » s'accorde au singulier. */
+        private fun renderSips(part: String, sips: Int): String =
+            part.replace(sipsWord) { m -> if (sips == 1) "1${m.groupValues[1]}${m.groupValues[2]}" else "$sips${m.groupValues[1]}${m.groupValues[2]}s" }
+                .replace(SIPS_TAG, sips.toString())
+
         /** Remplace les marqueurs dans le texte de la carte seulement, jamais dans les noms insérés. */
         internal fun render(text: String, cited: List<String>, sips: Int?): String {
             val parts = text.split(PLAYER_TAG)
             check(parts.size - 1 == cited.size) { "Nombre de joueurs incohérent" }
             return buildString {
                 parts.forEachIndexed { i, part ->
-                    append(if (sips == null) part else part.replace(SIPS_TAG, sips.toString()))
+                    append(if (sips == null) part else renderSips(part, sips))
                     if (i < cited.size) append(cited[i])
                 }
             }

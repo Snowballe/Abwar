@@ -15,10 +15,10 @@ class GameEngineTest {
     private fun drawAll(engine: GameEngine): List<DrawnCard> = generateSequence { engine.next() }.toList()
 
     @Test
-    fun threePlayerCardIsExcludedWithTwoPlayers() {
-        val cards = listOf(card(1, "%plr% et %plr% trinquent avec %plr%"), card(2, "%plr% boit %gog%"), card(3, "Tout le monde boit"))
+    fun fourPlayerCardIsExcludedWithThreePlayers() {
+        val cards = listOf(card(1, "%plr% et %plr% trinquent avec %plr% et %plr%"), card(2, "%plr% boit %gog%"), card(3, "Tout le monde boit"))
         repeat(200) { seed ->
-            val engine = GameEngine(cards, Players.of("Paul", "Léa"), Difficulty.EASY, Random(seed))
+            val engine = GameEngine(cards, Players.of("Paul", "Léa", "Zoé"), Difficulty.EASY, Random(seed))
             assertEquals(2, engine.deckSize)
             assertTrue(drawAll(engine).none { it.card.id == 1 })
         }
@@ -26,7 +26,7 @@ class GameEngineTest {
 
     @Test
     fun onlyTooBigCardsGivesEmptyGame() {
-        val engine = GameEngine(listOf(card(1, "%plr% %plr% %plr%")), Players.of("A", "B"), Difficulty.EASY, Random(0))
+        val engine = GameEngine(listOf(card(1, "%plr% %plr% %plr% %plr%")), Players.of("A", "B", "Z"), Difficulty.EASY, Random(0))
         assertTrue(engine.isOver)
         assertNull(engine.next())
     }
@@ -49,7 +49,7 @@ class GameEngineTest {
         for (difficulty in Difficulty.entries) {
             val seen = mutableSetOf<Int>()
             repeat(30) { seed ->
-                drawAll(GameEngine(cards, Players.of("A", "B"), difficulty, Random(seed))).forEach { drawn ->
+                drawAll(GameEngine(cards, Players.of("A", "B", "Z"), difficulty, Random(seed))).forEach { drawn ->
                     val sips = assertNotNull(drawn.sips)
                     assertTrue(sips in difficulty.sips, "$sips hors de ${difficulty.sips}")
                     assertEquals("Bois $sips, puis donne $sips", drawn.text)
@@ -62,13 +62,13 @@ class GameEngineTest {
 
     @Test
     fun cardWithoutSipsTagHasNoSips() {
-        val drawn = GameEngine(listOf(card(1, "Cul sec")), Players.of("A", "B"), Difficulty.HARD, Random(0)).next()
+        val drawn = GameEngine(listOf(card(1, "Cul sec")), Players.of("A", "B", "Z"), Difficulty.HARD, Random(0)).next()
         assertNull(assertNotNull(drawn).sips)
     }
 
     @Test
     fun gameEndsAfterMaxCards() {
-        val engine = GameEngine((1..80).map { card(it, "Carte $it") }, Players.of("A", "B"), Difficulty.EASY, Random(1))
+        val engine = GameEngine((1..80).map { card(it, "Carte $it") }, Players.of("A", "B", "Z"), Difficulty.EASY, Random(1))
         val drawn = drawAll(engine)
         assertEquals(50, drawn.size)
         assertEquals(50, drawn.map { it.card.id }.toSet().size, "tirage sans remise")
@@ -79,7 +79,7 @@ class GameEngineTest {
 
     @Test
     fun gameEndsWhenDeckIsEmpty() {
-        val engine = GameEngine((1..7).map { card(it, "Carte $it") }, Players.of("A", "B"), Difficulty.EASY, Random(1))
+        val engine = GameEngine((1..7).map { card(it, "Carte $it") }, Players.of("A", "B", "Z"), Difficulty.EASY, Random(1))
         assertEquals(7, drawAll(engine).size)
         assertTrue(engine.isOver)
     }
@@ -90,17 +90,17 @@ class GameEngineTest {
         assertFailsWith<IllegalArgumentException> { Players.of("Paul", " paul ") }
         assertFailsWith<IllegalArgumentException> { Players.of("Paul", "") }
         assertFailsWith<IllegalArgumentException> { Players.of("Paul") }
-        assertEquals(listOf("Paul", "Léa"), Players.of(" Paul", "Léa ").names)
-        assertFailsWith<IllegalArgumentException> { Players.of("Jean Marc", "jean  marc") }
-        assertEquals(listOf("Jean Marc", "Léa"), Players.of("Jean   Marc", "Léa").names)
+        assertEquals(listOf("Paul", "Léa", "Zoé"), Players.of(" Paul", "Léa ", "Zoé").names)
+        assertFailsWith<IllegalArgumentException> { Players.of("Jean Marc", "jean  marc", "Zoé") }
+        assertEquals(listOf("Jean Marc", "Léa", "Zoé"), Players.of("Jean   Marc", "Léa", "Zoé").names)
     }
 
     @Test
     fun validateExplainsTheFirstProblem() {
         assertEquals(PlayersError.EmptyName, Players.validate(listOf("Paul", " ")))
         assertEquals(PlayersError.Duplicate("Paul"), Players.validate(listOf("Paul", "Léa", "paul")))
-        assertEquals(PlayersError.TooFew(2), Players.validate(listOf("Paul")))
-        assertNull(Players.validate(listOf("Paul", "Léa")))
+        assertEquals(PlayersError.TooFew(3), Players.validate(listOf("Paul", "Léa")))
+        assertNull(Players.validate(listOf("Paul", "Léa", "Zoé")))
     }
 
     @Test
@@ -120,8 +120,14 @@ class GameEngineTest {
     }
 
     @Test
+    fun oneSipIsSingular() {
+        assertEquals("A boit 1 gorgée, B 1 goulette, puis 1", GameEngine.render("%plr% boit %gog% gorgées, %plr% %gog% goulettes, puis %gog%", listOf("A", "B"), 1))
+        assertEquals("A boit 3 gorgées.", GameEngine.render("%plr% boit %gog% gorgées.", listOf("A"), 3))
+    }
+
+    @Test
     fun playerNameIsNotRewritten() {
-        val drawn = GameEngine(listOf(card(1, "%plr% boit %gog%")), Players.of("%gog%", "%plr%"), Difficulty.EASY, Random(0)).next()
+        val drawn = GameEngine(listOf(card(1, "%plr% boit %gog%")), Players.of("%gog%", "%plr%", "Zoé"), Difficulty.EASY, Random(0)).next()
         val d = assertNotNull(drawn)
         assertEquals("${d.players[0]} boit ${d.sips}", d.text)
     }

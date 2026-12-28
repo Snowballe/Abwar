@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">ABWAR !</string>
-    <string name="players_title">Joueurs (%1$d)</string>
-    <string name="player_hint">Joueur n°%1$d</string>
-    <string name="add_player">Ajouter un joueur</string>
+    <string name="players_title">Maisonneux (%1$d)</string>
+    <string name="player_hint">Maisonneux n°%1$d</string>
+    <string name="add_player">Ajouter un maisonneux</string>
     <string name="remove_player">Retirer %1$s</string>
-    <string name="play">JOUER</string>
+    <string name="play">C\'EST TARPI !</string>
     <string name="error_empty_name">Un joueur n\'a pas de nom.</string>
     <string name="error_duplicate_name">« %1$s » est en double.</string>
     <string name="difficulty_title">SÉLECTIONNE LA DIFFICULTÉ</string>
@@ -20,7 +20,8 @@
     <string name="cancel">Annuler</string>
     <string name="quit_title">Quitter la partie ?</string>
     <string name="quit_message">Les scores de la partie en cours seront perdus.</string>
-    <string name="end_title">C\'EST TARPI !</string>
+    <string name="end_title">FIN DE PARTIE</string>
+    <string name="everyone_ready">Est-ce que tout le monde est prêt ?</string>
     <string name="end_ranking">CLASSEMENT FINAL</string>
     <string name="end_distribute">%1$d à distribuer</string>
     <string name="replay">REJOUER</string>

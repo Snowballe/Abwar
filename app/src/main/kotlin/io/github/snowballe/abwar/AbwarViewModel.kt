@@ -117,7 +117,7 @@ class AbwarViewModel(application: Application, private val saved: SavedStateHand
             customCards += loaded.drafts
             customCardsLost = loaded.brokenFileKept
         }
-        playerNames += saved.get<ArrayList<String>>(KEY_NAMES) ?: arrayListOf("", "")
+        playerNames += saved.get<ArrayList<String>>(KEY_NAMES) ?: ArrayList(List(Players.MIN_PLAYERS) { "" })
         saved.get<ArrayList<String>>(KEY_PLAYERS)?.let { players = Players.of(it) }
         saved.get<String>(KEY_LENGTH)?.let { gameLength = GameLength.valueOf(it) }
         pendingImport = saved.get<String>(KEY_PENDING_IMPORT)
@@ -168,7 +168,8 @@ class AbwarViewModel(application: Application, private val saved: SavedStateHand
         )
         attach(engine)
         go(Screen.GAME)
-        nextCard(force = true)
+        // Pas de carte tirée : l'écran « Tout le monde est prêt ? » rallie la table avant la première.
+        persist()
     }
 
     /**
