@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">ABWAR !</string>
+    <string name="players_title">Joueurs (%1$d)</string>
+    <string name="player_hint">Joueur n°%1$d</string>
+    <string name="add_player">Ajouter un joueur</string>
+    <string name="remove_player">Retirer %1$s</string>
+    <string name="play">JOUER</string>
+    <string name="error_empty_name">Un joueur n\'a pas de nom.</string>
+    <string name="error_duplicate_name">« %1$s » est en double.</string>
+    <string name="difficulty_title">SÉLECTIONNE LA DIFFICULTÉ</string>
+    <string name="difficulty_easy">On vient de commencer la soirée, tout va bien, on boit les premières bières !</string>
+    <string name="difficulty_medium">On commence à être entamés, on passe à l\'alcool fort.</string>
+    <string name="difficulty_hard">Il est 5h du matin. Pourquoi je lance ce jeu déjà ?</string>
+    <string name="sips_range" tools:ignore="PluralsCandidate">%1$d à %2$d gorgées</string>
+    <string name="next">SUIVANT</string>
+    <string name="card_counter">%1$d / %2$d</string>
+    <string name="scores">SCORES</string>
+    <string name="quit">Quitter</string>
+    <string name="cancel">Annuler</string>
+    <string name="quit_title">Quitter la partie ?</string>
+    <string name="quit_message">Les scores de la partie en cours seront perdus.</string>
+    <string name="end_title">C\'EST TARPI !</string>
+    <string name="end_ranking">CLASSEMENT FINAL</string>
+    <string name="end_distribute">%1$d à distribuer</string>
+    <string name="replay">REJOUER</string>
+    <string name="new_players">Changer les joueurs</string>
+    <string name="add_sip">Une gorgée de plus pour %1$s</string>
+    <string name="remove_sip">Une gorgée de moins pour %1$s</string>
+    <plurals name="error_min_players">
+        <item quantity="one">Il faut au moins %1$d joueur.</item>
+        <item quantity="many">Il faut au moins %1$d joueurs.</item>
+        <item quantity="other">Il faut au moins %1$d joueurs.</item>
+    </plurals>
+    <string name="rule_ended">Fin de la règle : %1$s</string>
+    <string name="rules_title">RÈGLES</string>
+    <string name="rule_last">dernière carte</string>
+    <plurals name="rule_remaining">
+        <item quantity="one">encore %1$d carte</item>
+        <item quantity="many">encore %1$d cartes</item>
+        <item quantity="other">encore %1$d cartes</item>
+    </plurals>
+    <plurals name="end_sips">
+        <item quantity="one">%1$d gorgée bue</item>
+        <item quantity="many">%1$d gorgées bues</item>
+        <item quantity="other">%1$d gorgées bues</item>
+    </plurals>
+</resources>

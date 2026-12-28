@@ -1,0 +1,19 @@
+# Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Signature
+*.jks
+*.keystore
+keystore.properties
+
+# Divers
+.DS_Store
+.worktrees/

@@ -1,0 +1,267 @@
+package io.github.snowballe.abwar.ui
+
+import android.content.pm.ActivityInfo
+import android.graphics.BitmapFactory
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColorInt
+import io.github.snowballe.abwar.AbwarViewModel
+import io.github.snowballe.abwar.R
+import io.github.snowballe.abwar.engine.ActiveRule
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+@Composable
+fun GameScreen(viewModel: AbwarViewModel) {
+    LandscapeAndAwake()
+    var confirmQuit by rememberSaveable { mutableStateOf(false) }
+    BackHandler { confirmQuit = true }
+
+    val drawn = viewModel.card ?: return
+    val background by animateColorAsState(
+        drawn.card.backgroundColor?.let { runCatching { Color(it.toColorInt()) }.getOrNull() }
+            ?: AbwarColors.cardBackgrounds[viewModel.cardNumber % AbwarColors.cardBackgrounds.size],
+        label = "fond",
+    )
+
+    Row(Modifier.fillMaxSize().background(background)) {
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            drawn.card.backgroundAsset?.let { path -> AssetBackground(path) }
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { confirmQuit = true }) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.quit), tint = Color.White)
+                    }
+                    Image(painterResource(R.drawable.title), contentDescription = null, modifier = Modifier.height(32.dp))
+                    Box(Modifier.weight(1f))
+                    Text(
+                        stringResource(R.string.card_counter, viewModel.cardNumber, viewModel.deckSize),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                drawn.expiredRules.forEach { rule ->
+                    Text(
+                        stringResource(R.string.rule_ended, rule.text),
+                        color = Color.White,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(Color.Black.copy(alpha = 0.35f))
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+                AnimatedContent(
+                    targetState = drawn,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label = "carte",
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                ) { current ->
+                    Box(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            current.text,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            style = LocalTextStyle.current.copy(lineHeight = 1.25.em),
+                            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 26.sp),
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                }
+                Button(
+                    onClick = { viewModel.nextCard() },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
+                    modifier = Modifier.align(Alignment.End).height(52.dp),
+                ) {
+                    Text(stringResource(R.string.next), fontSize = 18.sp, fontWeight = FontWeight.Black)
+                }
+            }
+        }
+        Sidebar(viewModel, Modifier.fillMaxHeight().fillMaxWidth(0.32f))
+    }
+
+    if (confirmQuit) {
+        AlertDialog(
+            onDismissRequest = { confirmQuit = false },
+            title = { Text(stringResource(R.string.quit_title)) },
+            text = { Text(stringResource(R.string.quit_message)) },
+            confirmButton = {
+                TextButton(onClick = { confirmQuit = false; viewModel.quitGame() }) {
+                    Text(stringResource(R.string.quit), color = AbwarColors.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmQuit = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+}
+
+/** Scores (dans l'ordre de saisie) puis règles en cours. */
+@Composable
+private fun Sidebar(viewModel: AbwarViewModel, modifier: Modifier) {
+    LazyColumn(
+        modifier.background(Color.Black.copy(alpha = 0.35f)).safeDrawingPadding().padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        item { Text(stringResource(R.string.scores), color = Color.White, fontWeight = FontWeight.Black) }
+        items(viewModel.playerOrder, key = { "joueur:$it" }) { player ->
+            ScoreRow(player, viewModel.scores[player] ?: 0, onChange = { viewModel.addSips(player, it) })
+        }
+        if (viewModel.activeRules.isNotEmpty()) {
+            item {
+                Text(
+                    stringResource(R.string.rules_title),
+                    color = Color.White,
+                    fontWeight = FontWeight.Black,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+            items(viewModel.activeRules, key = { "regle:${it.rule.postedAt}" }) { RuleRow(it) }
+        }
+    }
+}
+
+@Composable
+private fun ScoreRow(player: String, score: Int, onChange: (Int) -> Unit) {
+    val addLabel = stringResource(R.string.add_sip, player)
+    val removeLabel = stringResource(R.string.remove_sip, player)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        FilledTonalIconButton(onClick = { onChange(-1) }, modifier = Modifier.semantics { contentDescription = removeLabel }) {
+            Text("−", fontWeight = FontWeight.Black)
+        }
+        Text(
+            player,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
+        Text(" : $score", color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
+        FilledTonalIconButton(onClick = { onChange(1) }, modifier = Modifier.semantics { contentDescription = addLabel }) {
+            Text("+", fontWeight = FontWeight.Black)
+        }
+    }
+}
+
+@Composable
+private fun RuleRow(active: ActiveRule) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .background(Color.White.copy(alpha = 0.12f))
+            .padding(6.dp),
+    ) {
+        Text(active.rule.text, color = Color.White, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(
+            if (active.remainingCards == 0) {
+                stringResource(R.string.rule_last)
+            } else {
+                pluralStringResource(R.plurals.rule_remaining, active.remainingCards, active.remainingCards)
+            },
+            color = AbwarColors.Green,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+/** Image de fond d'une carte, décodée hors du thread UI, sous le texte et assombrie. */
+@Composable
+private fun AssetBackground(path: String) {
+    val context = LocalContext.current
+    val bitmap by produceState<ImageBitmap?>(null, path) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { context.assets.open(path).use { BitmapFactory.decodeStream(it).asImageBitmap() } }.getOrNull()
+        }
+    }
+    bitmap?.let {
+        Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
+    }
+}
+
+/** Paysage et écran allumé le temps de la partie, rétablis en quittant l'écran. */
+@Composable
+private fun LandscapeAndAwake() {
+    val activity = LocalActivity.current
+    val view = LocalView.current
+    DisposableEffect(activity, view) {
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        view.keepScreenOn = true
+        onDispose {
+            // Pendant la recréation due à la rotation, l'activité suivante reprend l'écran de jeu.
+            if (activity?.isChangingConfigurations == false) {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+            view.keepScreenOn = false
+        }
+    }
+}
