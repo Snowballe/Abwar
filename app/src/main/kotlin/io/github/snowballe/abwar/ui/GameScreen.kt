@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -82,13 +83,14 @@ fun GameScreen(viewModel: AbwarViewModel) {
     BackHandler { confirmQuit = true }
 
     val drawn = viewModel.card ?: return
-    val background by animateColorAsState(
+    val background = animateColorAsState(
         drawn.card.backgroundColor?.let { runCatching { Color(it.toColorInt()) }.getOrNull() }
             ?: AbwarColors.cardBackgrounds[viewModel.cardNumber % AbwarColors.cardBackgrounds.size],
         label = "fond",
     )
 
-    Row(Modifier.fillMaxSize().background(background)) {
+    // Couleur lue au dessin : le fondu ne recompose pas l'écran à chaque image.
+    Row(Modifier.fillMaxSize().drawBehind { drawRect(background.value) }) {
         Box(Modifier.weight(1f).fillMaxHeight()) {
             drawn.card.backgroundAsset?.let { path -> AssetBackground(path) }
             Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
@@ -106,7 +108,7 @@ fun GameScreen(viewModel: AbwarViewModel) {
                 }
                 if (drawn.expiredRules.isNotEmpty()) {
                     Text(
-                        stringResource(R.string.rule_ended, drawn.expiredRules.joinToString(" · ") { it.text }),
+                        stringResource(R.string.rule_ended, drawn.expiredRules.joinToString(" · ") { it.text.replace("**", "") }),
                         color = Color.White,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -125,12 +127,12 @@ fun GameScreen(viewModel: AbwarViewModel) {
                 ) { current ->
                     Box(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
                         Text(
-                            current.text,
+                            cardText(current.text),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             style = LocalTextStyle.current.copy(lineHeight = 1.25.em),
-                            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 34.sp),
+                            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 34.sp, stepSize = 1.sp),
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
@@ -249,7 +251,7 @@ private fun RuleRow(active: ActiveRule) {
             .background(Color.White.copy(alpha = 0.12f))
             .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
-        Text(active.rule.text, color = Color.White, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(cardText(active.rule.text), color = Color.White, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         Text(
             if (active.remainingCards == 0) {
                 stringResource(R.string.rule_last)

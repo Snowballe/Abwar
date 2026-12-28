@@ -39,6 +39,8 @@ mélangent aux officielles ; « Partager mes cartes » les envoie par message, �
   Une carte n'est tirée que s'il y a assez de joueurs pour tous ses `%plr%`.
 - `backgroundColor` : couleur `#RRGGBB`, ou `null` pour le fond tournant.
 - `backgroundAsset` : image sous le texte, chemin relatif à `app/src/main/assets/` (`images/backgrounds/…`).
+- `minDifficulty` (facultatif) : `MEDIUM` ou `HARD`, la carte ne sort qu'à partir de cette difficulté.
+- Texte entre `**` : affiché en gras souligné (`Le **1er arrivé**…`).
 - `durationCards` (facultatif) : la carte pose une règle valable ce nombre de cartes. Elle reste affichée
   dans la colonne des scores, et sa fin est annoncée.
 

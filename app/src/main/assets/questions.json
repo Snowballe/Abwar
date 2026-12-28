@@ -19,7 +19,7 @@
   },
   {
     "id": 4,
-    "question": "Tout le monde vote pour le plus grand rageux aux jeux vidéo, le désigné finit son verre",
+    "question": "Tout le monde vote pour le plus grand rageux aux jeux vidéo, le désigné boit %gog% gorgées",
     "backgroundColor": null,
     "backgroundAsset": null
   },
@@ -135,7 +135,8 @@
     "id": 28,
     "question": "Si t'as déjà stalké quelqu'un sur les réseaux sociaux, c'est un peu bizarre donc tu bois %gog% gorgées. Cul sec si tu t'es déjà masturbé en faisant ça (là tu fais vraiment peur).",
     "backgroundColor": null,
-    "backgroundAsset": null
+    "backgroundAsset": null,
+    "minDifficulty": "MEDIUM"
   },
   {
     "id": 29,
@@ -235,15 +236,16 @@
   },
   {
     "id": 45,
-    "question": "Si une personne boit un soft, la personne à sa gauche finit son verre",
+    "question": "Si une personne boit un soft, la personne à sa gauche distribue %gog% gorgées",
     "backgroundColor": null,
     "backgroundAsset": null
   },
   {
     "id": 46,
-    "question": "Le premier arrivé remplit le verre du dernier arrivé avec la composition de son choix",
+    "question": "Le **1er arrivé** à la soirée remplit le verre du **dernier arrivé**, avec le mélange de son choix",
     "backgroundColor": null,
-    "backgroundAsset": null
+    "backgroundAsset": null,
+    "minDifficulty": "MEDIUM"
   },
   {
     "id": 47,
@@ -549,7 +551,8 @@
     "id": 100,
     "question": "Si le N-word a été prononcé dans les dernières 24h, le racisto doit cul-sec son verre",
     "backgroundColor": null,
-    "backgroundAsset": null
+    "backgroundAsset": null,
+    "minDifficulty": "MEDIUM"
   },
   {
     "id": 101,
@@ -609,13 +612,15 @@
     "id": 110,
     "question": "%plr% claque le cul de %plr%, %gog% gorgées en cas de refus",
     "backgroundColor": null,
-    "backgroundAsset": null
+    "backgroundAsset": null,
+    "minDifficulty": "MEDIUM"
   },
   {
     "id": 111,
     "question": "Peloton d'exécu-fion, tout le monde claque le cul de %plr% à tour de rôle, %gog% gorgées par cri de douleur (pas de refus possible, chien)",
     "backgroundColor": null,
-    "backgroundAsset": null
+    "backgroundAsset": null,
+    "minDifficulty": "MEDIUM"
   },
   {
     "id": 112,
@@ -663,7 +668,8 @@
     "id": 120,
     "question": "%plr% devient le barman attitré de %plr%, il choisit la composition de tous ses verres",
     "backgroundColor": null,
-    "backgroundAsset": null
+    "backgroundAsset": null,
+    "minDifficulty": "MEDIUM"
   },
   {
     "id": 121,

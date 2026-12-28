@@ -598,7 +598,7 @@ private fun Preview(text: String, duration: Int?) {
                 .padding(20.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(cardText(text), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
         duration?.let {
             Text(pluralStringResource(R.plurals.cards_rule_badge, it, it), color = Color.White, fontSize = 13.sp)

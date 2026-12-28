@@ -1,5 +1,6 @@
 package io.github.snowballe.abwar.ui
 
+import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -25,11 +26,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +45,8 @@ import androidx.compose.ui.unit.sp
 import io.github.snowballe.abwar.AbwarViewModel
 import io.github.snowballe.abwar.R
 import io.github.snowballe.abwar.engine.Difficulty
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private data class Level(val difficulty: Difficulty, @StringRes val text: Int, @DrawableRes val image: Int, val tint: Color)
 
@@ -53,13 +61,17 @@ private val CardScrim = Color.Black.copy(alpha = 0.55f)
 
 @Composable
 fun DifficultyScreen(viewModel: AbwarViewModel) {
-    Box(Modifier.fillMaxSize()) {
-        Image(
-            painterResource(R.drawable.iceberg),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
+    Box(Modifier.fillMaxSize().background(AbwarColors.Navy)) {
+        // 1053 × 1600 px : décodé hors du thread UI, sur fond marine en attendant.
+        val resources = LocalResources.current
+        val iceberg by produceState<ImageBitmap?>(null, resources) {
+            value = withContext(Dispatchers.IO) {
+                BitmapFactory.decodeResource(resources, R.drawable.iceberg)?.asImageBitmap()
+            }
+        }
+        iceberg?.let {
+            Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
         // Centré quand tout tient, défilant sinon (petit écran, grande police).
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(

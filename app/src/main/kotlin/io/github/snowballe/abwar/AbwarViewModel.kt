@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import io.github.snowballe.abwar.engine.ActiveRule
 import io.github.snowballe.abwar.engine.Card
 import io.github.snowballe.abwar.engine.CardDraft
@@ -22,6 +23,10 @@ import io.github.snowballe.abwar.engine.GameEngine
 import io.github.snowballe.abwar.engine.PlayerResult
 import io.github.snowballe.abwar.engine.Players
 import io.github.snowballe.abwar.engine.PlayersError
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.random.Random
 
@@ -35,9 +40,12 @@ data class ImportResult(val added: Int, val invalid: Int, val duplicates: Int)
  * processus : la partie est rejouée à l'identique depuis sa graine et le nombre de cartes tirées.
  */
 class AbwarViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
-    private val officialCards: List<Card> by lazy {
+    /** Lu et parsé hors du thread UI dès la création ; [officialCards] n'attend que si on démarre avant la fin. */
+    private val officialCardsLoad: Deferred<List<Card>> = viewModelScope.async(Dispatchers.IO) {
         application.assets.open("questions.json").bufferedReader().use { CardLoader.parse(it.readText()) }
     }
+
+    private val officialCards: List<Card> get() = runBlocking { officialCardsLoad.await() }
 
     var screen by mutableStateOf(Screen.SETUP)
         private set

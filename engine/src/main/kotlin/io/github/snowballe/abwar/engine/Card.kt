@@ -17,10 +17,14 @@ data class Card(
     val backgroundAsset: String? = null,
     /** Si non null, la carte pose une règle valable pour les [durationCards] cartes suivantes. */
     val durationCards: Int? = null,
+    /** Difficulté à partir de laquelle la carte peut sortir ; null : toutes. */
+    val minDifficulty: Difficulty? = null,
 ) {
     init {
         require(durationCards == null || durationCards > 0) { "Carte $id : durationCards doit être positif" }
     }
+
+    fun playableAt(difficulty: Difficulty): Boolean = minDifficulty == null || difficulty >= minDifficulty
 
     /** Nombre de joueurs distincts que la carte cite (un par `%plr%`). */
     val requiredPlayers: Int
