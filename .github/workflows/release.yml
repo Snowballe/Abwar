@@ -36,7 +36,9 @@ jobs:
         run: |
           export ABWAR_VERSION_NAME="${GITHUB_REF_NAME#v}"
           ./gradlew :engine:test :app:assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "Abwar-${GITHUB_REF_NAME}.apk"
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -f "$APK" || { echo "APK signé absent : vérifier les secrets ABWAR_*"; exit 1; }
+          cp "$APK" "Abwar-${GITHUB_REF_NAME}.apk"
       - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           files: Abwar-${{ github.ref_name }}.apk

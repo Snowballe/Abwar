@@ -37,17 +37,9 @@ class RulesTest {
     @Test
     fun activeRulesCountDown() {
         val cards = listOf(Card(100, "Règle", durationCards = 2), plain(1), plain(2), plain(3))
-        val e = GameEngine(cards, Players.of("A", "B"), Difficulty.EASY, Random(0), maxCards = 4)
-        val seen = mutableListOf<Pair<Int, List<Int>>>()
-        while (true) {
-            val d = e.next() ?: break
-            seen += d.card.id to e.activeRules.map { it.remainingCards }
-        }
-        val k = seen.indexOfFirst { it.first == 100 }
-        assertEquals(listOf(2), seen[k].second)
-        if (k + 1 < seen.size) assertEquals(listOf(1), seen[k + 1].second)
-        if (k + 2 < seen.size) assertEquals(listOf(0), seen[k + 2].second)
-        if (k + 3 < seen.size) assertEquals(emptyList(), seen[k + 3].second)
+        val e = engine(cards, seedStartingWith(cards, listOf(100)))
+        val countdowns = generateSequence { e.next()?.let { e.activeRules.map { it.remainingCards } } }.toList()
+        assertEquals(listOf(listOf(2), listOf(1), listOf(0), emptyList()), countdowns)
     }
 
     /** Premier seed dont le tirage commence par [prefix]. */

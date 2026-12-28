@@ -655,7 +655,7 @@
   },
   {
     "id": 119,
-    "question": "%plr% est le sheriff, il a un pistolet ! Il a 5 gorgées qu'il peut distribuer à qui il veut, quand il veut",
+    "question": "%plr% devient le shérif et a 6 balles : chacune donne 1 gorgée à la personne de son choix, quand il veut jusqu'à la fin de la partie. Personne ne compte à sa place, aux autres de le griller s'il tire une 7e balle",
     "backgroundColor": null,
     "backgroundAsset": null
   },
@@ -716,12 +716,6 @@
   {
     "id": 129,
     "question": "Les développeurs du jeu boivent %gog% chacun",
-    "backgroundColor": null,
-    "backgroundAsset": null
-  },
-  {
-    "id": 131,
-    "question": "%plr% devient le shérif : tu as 6 balles, chacune donne 1 gorgée à la personne de ton choix, quand tu veux jusqu'à la fin de la partie. Personne ne compte à ta place : aux autres de te griller si tu tires une 7e balle",
     "backgroundColor": null,
     "backgroundAsset": null
   }

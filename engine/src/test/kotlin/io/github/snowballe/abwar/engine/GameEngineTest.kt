@@ -91,6 +91,8 @@ class GameEngineTest {
         assertFailsWith<IllegalArgumentException> { Players.of("Paul", "") }
         assertFailsWith<IllegalArgumentException> { Players.of("Paul") }
         assertEquals(listOf("Paul", "Léa"), Players.of(" Paul", "Léa ").names)
+        assertFailsWith<IllegalArgumentException> { Players.of("Jean Marc", "jean  marc") }
+        assertEquals(listOf("Jean Marc", "Léa"), Players.of("Jean   Marc", "Léa").names)
     }
 
     @Test
@@ -125,9 +127,16 @@ class GameEngineTest {
     }
 
     @Test
-    fun sameSeedGivesSameGame() {
-        val cards = (1..60).map { card(it, "%plr% boit %gog%") }
-        fun game(seed: Int) = drawAll(GameEngine(cards, Players.of("A", "B", "C"), Difficulty.HARD, Random(seed)))
-        assertEquals(game(42), game(42))
+    fun replayFromSeedResumesTheSameGame() {
+        // Ce que fait l'appli après la mort du processus : même graine, on rejoue n tirages, la suite est identique.
+        val cards = (1..60).map { if (it % 3 == 0) card(it, "%plr% boit %gog%") else card(it, "%plr% et %plr% trinquent") }
+        val players = Players.of("A", "B", "C")
+        fun engine() = GameEngine(cards, players, Difficulty.HARD, Random(42))
+        val reference = drawAll(engine())
+        for (n in listOf(0, 1, 17, 49)) {
+            val replayed = engine()
+            repeat(n) { replayed.next() }
+            assertEquals(reference.drop(n), drawAll(replayed), "reprise après $n cartes")
+        }
     }
 }

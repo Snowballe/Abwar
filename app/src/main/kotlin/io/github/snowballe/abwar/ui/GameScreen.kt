@@ -101,9 +101,9 @@ fun GameScreen(viewModel: AbwarViewModel) {
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                drawn.expiredRules.forEach { rule ->
+                if (drawn.expiredRules.isNotEmpty()) {
                     Text(
-                        stringResource(R.string.rule_ended, rule.text),
+                        stringResource(R.string.rule_ended, drawn.expiredRules.joinToString(" · ") { it.text }),
                         color = Color.White,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -127,7 +127,7 @@ fun GameScreen(viewModel: AbwarViewModel) {
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             style = LocalTextStyle.current.copy(lineHeight = 1.25.em),
-                            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 26.sp),
+                            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 26.sp),
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
@@ -226,9 +226,9 @@ private fun RuleRow(active: ActiveRule) {
             } else {
                 pluralStringResource(R.plurals.rule_remaining, active.remainingCards, active.remainingCards)
             },
-            color = AbwarColors.Green,
+            color = Color.White,
             fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Black,
         )
     }
 }

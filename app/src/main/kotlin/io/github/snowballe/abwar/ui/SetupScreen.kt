@@ -148,7 +148,8 @@ fun SetupScreen(viewModel: AbwarViewModel) {
     LaunchedEffect(focusLast, viewModel.playerNames.size) {
         if (focusLast) {
             listState.animateScrollToItem(viewModel.playerNames.size + 1)
-            newFieldFocus.requestFocus()
+            // Le champ peut ne pas être encore attaché si la liste n'a pas fini de défiler.
+            runCatching { newFieldFocus.requestFocus() }
             focusLast = false
         }
     }
@@ -167,8 +168,8 @@ private fun PlayerField(
         unfocusedTextColor = Color.White,
         focusedBorderColor = Color.White,
         unfocusedBorderColor = Color.White.copy(alpha = 0.7f),
-        focusedPlaceholderColor = Color.White.copy(alpha = 0.8f),
-        unfocusedPlaceholderColor = Color.White.copy(alpha = 0.8f),
+        focusedPlaceholderColor = Color.White.copy(alpha = 0.9f),
+        unfocusedPlaceholderColor = Color.White.copy(alpha = 0.9f),
         cursorColor = Color.White,
     )
     val label = name.ifBlank { stringResource(R.string.player_hint, index + 1) }

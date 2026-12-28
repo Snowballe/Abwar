@@ -7,7 +7,7 @@ sealed interface PlayersError {
     data class TooFew(val min: Int) : PlayersError
 }
 
-/** Liste de joueurs aux noms uniques (espaces de bord retirés, casse ignorée). */
+/** Liste de joueurs aux noms uniques (espaces normalisés, casse ignorée). */
 class Players private constructor(val names: List<String>) {
     val size: Int get() = names.size
 
@@ -16,7 +16,7 @@ class Players private constructor(val names: List<String>) {
 
         /** Première erreur trouvée dans [names], ou null s'ils forment une partie valide. */
         fun validate(names: List<String>): PlayersError? {
-            val trimmed = names.map { it.trim() }
+            val trimmed = names.map(::normalize)
             if (trimmed.any { it.isEmpty() }) return PlayersError.EmptyName
             val duplicate = trimmed.groupBy { it.lowercase() }.values.firstOrNull { it.size > 1 }
             if (duplicate != null) return PlayersError.Duplicate(duplicate.first())
@@ -27,9 +27,11 @@ class Players private constructor(val names: List<String>) {
         fun of(names: List<String>): Players {
             val error = validate(names)
             require(error == null) { "Joueurs invalides : $error" }
-            return Players(names.map { it.trim() })
+            return Players(names.map(::normalize))
         }
 
         fun of(vararg names: String): Players = of(names.toList())
+
+        private fun normalize(name: String): String = name.trim().replace(Regex("\\s+"), " ")
     }
 }

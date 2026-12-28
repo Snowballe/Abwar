@@ -27,8 +27,8 @@ data class Card(
         get() = text.occurrences(PLAYER_TAG)
 }
 
-internal fun String.occurrences(tag: String): Int =
-    windowed(tag.length) { it == tag }.count { it }
+/** Occurrences sans chevauchement, comme le découpage fait au rendu. */
+internal fun String.occurrences(tag: String): Int = split(tag).size - 1
 
 object CardLoader {
     private val json = Json { ignoreUnknownKeys = true }

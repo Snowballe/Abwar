@@ -16,8 +16,9 @@ class QuestionsJsonTest {
     fun deckIsWellFormed() {
         assertTrue(cards.size >= GameEngine.DEFAULT_MAX_CARDS, "assez de cartes pour une partie complète")
         assertTrue(cards.all { it.text.isNotBlank() })
-        val unknownTags = cards.filter { Regex("%(?!plr%|gog%)[a-z]+%?").containsMatchIn(it.text) }
-        assertEquals(emptyList(), unknownTags.map { it.id }, "seuls %plr% et %gog% sont reconnus")
+        val clean = cards.associate { it.id to it.text.replace(PLAYER_TAG, "").replace(SIPS_TAG, "") }
+        val unknownTags = clean.filterValues { Regex("[%$][a-z]+|plr|gog").containsMatchIn(it) }.keys
+        assertEquals(emptySet(), unknownTags, "seuls %plr% et %gog% sont reconnus")
         val badAssets = cards.mapNotNull { it.backgroundAsset }.filterNot { it.startsWith("images/") }
         assertEquals(emptyList(), badAssets, "chemin relatif au dossier assets de l'appli")
     }
