@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>ABWAR !</title>
+<meta name="description" content="Abwar, le jeu à boire entre maisonneux : des cartes, des gorgées, des règles qui durent.">
+<meta name="theme-color" content="#00845A">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Abwar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="engine.js" as="script">
+<link rel="preload" href="questions.json" as="fetch" crossorigin>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<!-- Accueil -->
+<main id="setup" class="screen setup" hidden>
+  <div class="setup-side" aria-hidden="true"></div>
+  <div class="setup-list">
+    <img class="setup-logo" src="img/logo.webp" width="470" height="480" alt="ABWAR !" fetchpriority="high">
+    <h1 id="players-title" class="players-title">Maisonneux (0)</h1>
+    <div id="player-fields" class="player-fields"></div>
+    <button id="add-player" class="btn-text add-player" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>Ajouter un maisonneux</button>
+  </div>
+  <div class="setup-actions">
+    <p id="players-error" class="error-pill" role="alert" hidden></p>
+    <button id="play" class="btn-primary" type="button">C'EST TARPI !</button>
+    <button id="open-cards" class="btn-text" type="button">Mes cartes (0)</button>
+  </div>
+</main>
+
+<!-- Difficulté -->
+<main id="difficulty" class="screen difficulty" hidden>
+  <img class="difficulty-bg" src="img/iceberg.webp" width="1053" height="1600" alt="" loading="lazy" decoding="async">
+  <div class="difficulty-scroll">
+    <div class="difficulty-inner">
+      <button id="difficulty-back" class="icon-btn difficulty-back" type="button" aria-label="Retour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button>
+      <h1 class="difficulty-title">SÉLECTIONNE LA DIFFICULTÉ</h1>
+      <div class="length">
+        <h2>DURÉE</h2>
+        <div class="segmented" role="radiogroup" aria-label="Durée">
+          <button type="button" role="radio" data-length="SHORT"><b>Courte</b><small>25 cartes</small></button>
+          <button type="button" role="radio" data-length="NORMAL"><b>Normale</b><small>50 cartes</small></button>
+          <button type="button" role="radio" data-length="ENDLESS"><b>Sans fin</b><small>∞</small></button>
+        </div>
+      </div>
+      <button class="level" type="button" data-difficulty="EASY">
+        <img src="img/difficulty_easy.webp" width="327" height="235" alt="" loading="lazy" decoding="async">
+        <span><b style="color:#10B981">1 à 3 gorgées</b>On vient de commencer la soirée, tout va bien, on boit les premières bières !</span>
+      </button>
+      <button class="level" type="button" data-difficulty="MEDIUM">
+        <img src="img/difficulty_medium.webp" width="359" height="306" alt="" loading="lazy" decoding="async">
+        <span><b style="color:#FF6B35">1 à 6 gorgées</b>On commence à être entamés, on passe à l'alcool fort.</span>
+      </button>
+      <button class="level" type="button" data-difficulty="HARD">
+        <img src="img/difficulty_hard.webp" width="360" height="299" alt="" loading="lazy" decoding="async">
+        <span><b style="color:#F87171">1 à 9 gorgées</b>Il est 5h du matin. Pourquoi je lance ce jeu déjà ?</span>
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- Jeu -->
+<main id="game" class="screen game" hidden>
+  <div class="card-area">
+    <div id="card-asset" class="card-asset" hidden></div>
+    <div class="card-top">
+      <div class="topbar">
+        <button id="quit" class="icon-btn" type="button" aria-label="Quitter"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+        <img class="title-img" src="img/title.webp" width="600" height="203" alt="" decoding="async" fetchpriority="low">
+        <span class="spacer"></span>
+        <button id="panel-open" class="panel-btn" type="button">Scores · Règles<span id="rules-badge" class="badge" hidden></span></button>
+        <span id="counter" class="counter"></span>
+      </div>
+      <p id="expired" class="expired" hidden></p>
+      <div id="card-box" class="card-box"><p id="card-text" class="card-text" aria-live="polite"></p></div>
+    </div>
+    <button id="next" class="next" type="button">SUIVANT</button>
+  </div>
+  <div id="sheet-scrim" class="sheet-scrim"></div>
+  <aside id="panel" class="panel" aria-label="Scores et règles">
+    <button id="sheet-handle" class="sheet-handle" type="button" aria-label="Fermer"><span></span></button>
+    <div class="panel-scroll">
+      <h2 class="side-title">SCORES</h2>
+      <ul id="scores" class="scores"></ul>
+      <button id="join" class="btn-text join" type="button">+ joueur</button>
+      <h2 id="rules-title" class="side-title" hidden>RÈGLES</h2>
+      <ul id="rules" class="rules"></ul>
+    </div>
+  </aside>
+</main>
+
+<!-- Fin -->
+<main id="end" class="screen end" hidden>
+  <div class="end-head">
+    <h1>FIN DE PARTIE</h1>
+    <p>CLASSEMENT FINAL</p>
+  </div>
+  <ol id="ranking" class="ranking"></ol>
+  <div class="end-actions">
+    <button id="replay" class="btn-primary" type="button">REJOUER</button>
+    <button id="change-players" class="btn-text" type="button">Changer les joueurs</button>
+  </div>
+</main>
+
+<!-- Mes cartes -->
+<main id="cards" class="screen cards" hidden>
+  <div id="card-list-view" class="cards-view">
+    <header class="cards-header">
+      <button class="icon-btn" type="button" data-back aria-label="Retour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button>
+      <h1 id="cards-title">MES CARTES (0)</h1>
+      <button id="cards-help" class="icon-btn help" type="button" aria-label="Aide">?</button>
+    </header>
+    <p id="cards-lost" class="notice" hidden>Le fichier de tes cartes était illisible : il a été mis de côté et la liste repart de zéro.</p>
+    <div id="cards-empty" class="cards-empty" hidden>
+      <div class="empty-card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></div>
+      <h2>Pas encore de carte perso</h2>
+      <p>Écris tes propres cartes : elles se mélangent aux cartes officielles à chaque partie.</p>
+      <div class="help-box"><h3>Comment ça marche</h3><ul class="help-points"></ul></div>
+    </div>
+    <ul id="card-list" class="card-list"></ul>
+    <button id="new-card" class="btn-primary small" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>NOUVELLE CARTE</button>
+    <div class="cards-row">
+      <button id="share-cards" class="btn-text" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92"/></svg>Partager mes cartes</button>
+      <button id="import-cards" class="btn-text" type="button">Importer</button>
+    </div>
+  </div>
+
+  <div id="editor-view" class="cards-view editor-view" hidden>
+    <header class="cards-header">
+      <button id="editor-back" class="icon-btn" type="button" aria-label="Retour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button>
+      <h1 id="editor-title">NOUVELLE CARTE</h1>
+    </header>
+    <div class="editor-body">
+      <div id="editor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" autocapitalize="sentences" spellcheck="true"
+           aria-label="Texte de la carte" data-placeholder="Idée : un joueur boit autant de gorgées que de verres vides sur la table."></div>
+      <p id="editor-length" class="editor-length">0 / 280</p>
+      <div class="chips">
+        <button id="chip-player" class="chip" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>Un joueur</button>
+        <button id="chip-sips" class="chip" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>Des gorgées</button>
+      </div>
+      <p class="small-help">Les boutons placent un joueur tiré au sort ou un nombre de gorgées à l'endroit du curseur.</p>
+      <label class="toggle-row">
+        <span><b>Règle qui dure</b><small>La carte reste affichée dans les règles pendant plusieurs cartes.</small></span>
+        <input id="lasting" type="checkbox" role="switch">
+      </label>
+      <div id="duration" class="duration" hidden>
+        <button id="duration-minus" class="icon-btn" type="button" aria-label="Une carte de moins">−</button>
+        <span id="duration-value" aria-live="polite">5 cartes</span>
+        <button id="duration-plus" class="icon-btn" type="button" aria-label="Une carte de plus">+</button>
+      </div>
+      <div id="editor-preview" class="preview" hidden>
+        <h2>APERÇU</h2>
+        <div class="preview-card"><p id="preview-text"></p></div>
+        <p id="preview-rule" class="small-help" hidden></p>
+      </div>
+      <p id="editor-hint" class="editor-hint">Écris le texte de ta carte : l'aperçu s'affiche ici.</p>
+      <p id="editor-error" class="notice" aria-live="polite" hidden></p>
+    </div>
+    <button id="save-card" class="btn-primary small" type="button" disabled>ENREGISTRER</button>
+  </div>
+
+  <div id="snackbar" class="snackbar" role="status" hidden><span></span><button type="button" hidden>Annuler</button></div>
+</main>
+
+<dialog id="dialog" class="dialog"></dialog>
+</body>
+</html>

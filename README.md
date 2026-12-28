@@ -1,6 +1,6 @@
 # Abwar
 
-Jeu à boire pour Android. On entre les joueurs, on choisit une difficulté, puis le téléphone
+Jeu à boire pour Android et le web (https://abwar.snowballe.fr, installable sur iPhone depuis Safari). On entre les joueurs, on choisit une difficulté, puis le téléphone
 tire des cartes : défis, votes, aveux, règles. `%plr%` est remplacé par un joueur (jamais deux
 fois le même dans une carte), `%gog%` par un nombre de gorgées tiré selon la difficulté.
 
@@ -8,19 +8,24 @@ fois le même dans une carte), `%gog%` par un nombre de gorgées tiré selon la 
 
 | Dossier | Contenu |
 |---|---|
-| `engine/` | Moteur de jeu en Kotlin pur (cartes, joueurs, tirage, scores), testé, sans Android |
+| `engine/` | Moteur de jeu en Kotlin Multiplatform (cartes, joueurs, tirage, scores), compilé pour la JVM et en JavaScript, testé sur les deux |
 | `app/` | Appli Android en Jetpack Compose |
-| `app/src/main/assets/questions.json` | Les cartes |
+| `web/` | Version web (PWA) : HTML, CSS et JavaScript, sans framework |
+| `app/src/main/assets/questions.json` | Les cartes, partagées par l'appli et la version web |
 
 ## Développer
 
 Prérequis : JDK 17 ou plus, SDK Android (plateforme 37.2), `sdk.dir` dans `local.properties`.
 
 ```bash
-./gradlew :engine:test              # tests du moteur, dont des parties simulées sur le vrai paquet
+./gradlew :engine:allTests          # tests du moteur (JVM et JavaScript), dont des parties simulées sur le vrai paquet
 ./gradlew :app:installDebug         # installe sur le téléphone branché (adb)
 ./gradlew :app:lintDebug
+scripts/build-web.sh                # assemble la version web dans build/site
+python3 -m http.server -d build/site  # la sert sur http://localhost:8000
 ```
+
+La version web est déployée sur GitHub Pages à chaque push sur `main` (`.github/workflows/pages.yml`).
 
 ## Ajouter des cartes
 
@@ -46,7 +51,7 @@ mélangent aux officielles ; « Partager mes cartes » les envoie par message, �
 - `durationCards` (facultatif) : la carte pose une règle valable ce nombre de cartes. Elle reste affichée
   dans la colonne des scores, et sa fin est annoncée.
 
-`./gradlew :engine:test` vérifie le fichier (ids, marqueurs, chemins) et joue 500 parties à 2 joueurs.
+`./gradlew :engine:allTests` vérifie le fichier (ids, marqueurs, chemins) et joue 500 parties à 3 joueurs.
 
 ## Publier
 

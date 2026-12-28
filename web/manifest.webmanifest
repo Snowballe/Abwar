@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "ABWAR !",
+  "short_name": "Abwar",
+  "description": "Le jeu à boire entre maisonneux : des cartes, des gorgées, des règles qui durent.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#00845A",
+  "theme_color": "#00845A",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
