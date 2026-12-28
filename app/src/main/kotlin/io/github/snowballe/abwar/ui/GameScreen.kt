@@ -123,7 +123,7 @@ fun GameScreen(viewModel: AbwarViewModel) {
         PanelContent(
             viewModel,
             wide,
-            cardSips = viewModel.card?.sips,
+            cardSips = viewModel.card?.countedSips,
             counted = counted,
             onCount = { player, sips ->
                 val done = player in counted

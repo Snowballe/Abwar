@@ -41,6 +41,7 @@ mélangent aux officielles ; « Partager mes cartes » les envoie par message, �
 - `backgroundAsset` : image sous le texte, chemin relatif à `app/src/main/assets/` (`images/backgrounds/…`).
 - `minDifficulty` (facultatif) : `MEDIUM` ou `HARD`, la carte ne sort qu'à partir de cette difficulté.
 - Texte entre `**` : affiché en gras souligné (`Le **1er arrivé**…`).
+- « cul sec » ou « finis ton verre » dans le texte : le bouton de score propose +15 gorgées (si la carte n'a pas de `%gog%`).
 - `durationCards` (facultatif) : la carte pose une règle valable ce nombre de cartes. Elle reste affichée
   dans la colonne des scores, et sa fin est annoncée.
 

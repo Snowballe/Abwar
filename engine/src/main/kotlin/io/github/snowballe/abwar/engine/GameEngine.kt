@@ -14,7 +14,10 @@ data class DrawnCard(
     val rule: Rule? = null,
     /** Règles qui ne s'appliquent plus à partir de cette carte, dans l'ordre où elles ont été posées. */
     val expiredRules: List<Rule> = emptyList(),
-)
+) {
+    /** Gorgées proposées au score en un tap : celles de la carte, ou [BOTTOMS_UP_SIPS] pour un cul sec. */
+    val countedSips: Int? get() = sips ?: BOTTOMS_UP_SIPS.takeIf { card.bottomsUp }
+}
 
 /**
  * Règle posée par la carte n° [postedAt] (1 pour la première carte tirée). Elle couvre les cartes

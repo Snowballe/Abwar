@@ -120,6 +120,15 @@ class GameEngineTest {
     }
 
     @Test
+    fun bottomsUpCountsFifteenSips() {
+        fun counted(text: String) = GameEngine(listOf(card(1, text)), Players.of("A", "B", "C"), Difficulty.EASY, Random(0)).next()!!.countedSips
+        assertEquals(BOTTOMS_UP_SIPS, counted("%plr% finis ton verre. Chien."))
+        assertEquals(BOTTOMS_UP_SIPS, counted("Le racisto doit cul-sec son verre"))
+        assertNull(counted("Celui qui a fini son verre en dernier distribue"))
+        assertTrue(counted("%plr% boit %gog%, cul sec si tu mens")!! in Difficulty.EASY.sips, "les gorgées de la carte priment")
+    }
+
+    @Test
     fun oneSipIsSingular() {
         assertEquals("A boit 1 gorgée, B 1 goulette, puis 1", GameEngine.render("%plr% boit %gog% gorgées, %plr% %gog% goulettes, puis %gog%", listOf("A", "B"), 1))
         assertEquals("A boit 3 gorgées.", GameEngine.render("%plr% boit %gog% gorgées.", listOf("A"), 3))

@@ -26,10 +26,19 @@ data class Card(
 
     fun playableAt(difficulty: Difficulty): Boolean = minDifficulty == null || difficulty >= minDifficulty
 
+    /** La carte fait boire un verre entier : « cul sec », « finis ton verre ». */
+    val bottomsUp: Boolean
+        get() = BOTTOMS_UP.containsMatchIn(text)
+
     /** Nombre de joueurs distincts que la carte cite (un par `%plr%`). */
     val requiredPlayers: Int
         get() = text.occurrences(PLAYER_TAG)
 }
+
+private val BOTTOMS_UP = Regex("""cul[ -]sec|\bfinis ton verre|\bfinit son verre""", RegexOption.IGNORE_CASE)
+
+/** Gorgées comptées au score pour un cul sec. */
+const val BOTTOMS_UP_SIPS = 15
 
 /** Occurrences sans chevauchement, comme le découpage fait au rendu. */
 internal fun String.occurrences(tag: String): Int = split(tag).size - 1
