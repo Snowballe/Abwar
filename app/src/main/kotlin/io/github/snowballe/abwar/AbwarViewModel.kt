@@ -12,23 +12,30 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import io.github.snowballe.abwar.engine.ActiveRule
 import io.github.snowballe.abwar.engine.Card
+import io.github.snowballe.abwar.engine.CardDraft
 import io.github.snowballe.abwar.engine.CardLoader
+import io.github.snowballe.abwar.engine.CardRules
+import io.github.snowballe.abwar.engine.CustomDeck
 import io.github.snowballe.abwar.engine.Difficulty
 import io.github.snowballe.abwar.engine.DrawnCard
 import io.github.snowballe.abwar.engine.GameEngine
 import io.github.snowballe.abwar.engine.PlayerResult
 import io.github.snowballe.abwar.engine.Players
 import io.github.snowballe.abwar.engine.PlayersError
+import java.io.File
 import kotlin.random.Random
 
-enum class Screen { SETUP, DIFFICULTY, GAME, END }
+enum class Screen { SETUP, DIFFICULTY, GAME, END, CARDS }
+
+/** Bilan d'un import : cartes ajoutées, dont celles à corriger, et doublons ignorés. */
+data class ImportResult(val added: Int, val invalid: Int, val duplicates: Int)
 
 /**
  * État de l'appli. Survit aux rotations (l'écran de jeu passe en paysage) et à la mort du
  * processus : la partie est rejouée à l'identique depuis sa graine et le nombre de cartes tirées.
  */
 class AbwarViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
-    private val cards: List<Card> by lazy {
+    private val officialCards: List<Card> by lazy {
         application.assets.open("questions.json").bufferedReader().use { CardLoader.parse(it.readText()) }
     }
 
@@ -68,7 +75,23 @@ class AbwarViewModel(application: Application, private val saved: SavedStateHand
 
     private var lastNextAt = 0L
 
+    private val customStore = CustomCardsStore(File(application.filesDir, CustomCardsStore.FILE_NAME))
+
+    /** Cartes perso, y compris celles à corriger (elles ne sont pas jouées). */
+    val customCards = mutableStateListOf<CardDraft>()
+
+    /** Vrai si le fichier des cartes perso était illisible au démarrage (il a été mis de côté). */
+    var customCardsLost by mutableStateOf(false)
+        private set
+
+    /** Nombre de cartes perso qui seront jouées. */
+    val playableCustomCount: Int get() = customCards.count { CardRules.validate(it) == null }
+
     init {
+        customStore.load().let { loaded ->
+            customCards += loaded.drafts
+            customCardsLost = loaded.brokenFileKept
+        }
         playerNames += saved.get<ArrayList<String>>(KEY_NAMES) ?: arrayListOf("", "")
         saved.get<ArrayList<String>>(KEY_PLAYERS)?.let { players = Players.of(it) }
         screen = saved.get<String>(KEY_SCREEN)?.let(Screen::valueOf) ?: Screen.SETUP
@@ -106,11 +129,13 @@ class AbwarViewModel(application: Application, private val saved: SavedStateHand
     fun startGame(difficulty: Difficulty) {
         if (screen != Screen.DIFFICULTY) return
         val seed = Random.nextLong()
+        val custom = playableCustomCards()
         saved[KEY_DIFFICULTY] = difficulty.name
         saved[KEY_SEED] = seed
         saved[KEY_DRAWN] = 0
         saved[KEY_SCORES] = null
-        createEngine(difficulty, seed)
+        saved[KEY_CUSTOM] = CustomDeck.encode(custom).hashCode()
+        createEngine(difficulty, seed, custom)
         go(Screen.GAME)
         nextCard(force = true)
     }
@@ -147,8 +172,66 @@ class AbwarViewModel(application: Application, private val saved: SavedStateHand
     fun changePlayers() = go(Screen.SETUP)
 
     fun back() {
-        if (screen == Screen.DIFFICULTY || screen == Screen.END) go(Screen.SETUP)
+        if (screen == Screen.DIFFICULTY || screen == Screen.END || screen == Screen.CARDS) go(Screen.SETUP)
     }
+
+    /** « Mes cartes », accessible seulement depuis l'accueil : le paquet ne change jamais en cours de partie. */
+    fun openCards() {
+        if (screen == Screen.SETUP) go(Screen.CARDS)
+    }
+
+    /** Ajoute ([index] null) ou remplace une carte perso. Refusée si elle est invalide. */
+    fun saveCard(index: Int?, draft: CardDraft): Boolean {
+        val clean = draft.copy(text = draft.text.trim())
+        if (CardRules.validate(clean) != null) return false
+        if (index == null) customCards += clean else customCards[index] = clean
+        persistCustomCards()
+        return true
+    }
+
+    /** Supprime une carte perso et la renvoie, pour pouvoir l'annuler avec [restoreCard]. */
+    fun deleteCard(index: Int): CardDraft {
+        val removed = customCards.removeAt(index)
+        persistCustomCards()
+        return removed
+    }
+
+    fun restoreCard(index: Int, draft: CardDraft) {
+        customCards.add(index.coerceAtMost(customCards.size), draft)
+        persistCustomCards()
+    }
+
+    /** Ajoute les cartes d'un texte partagé, sans les doublons exacts. Null si le texte est illisible. */
+    fun importCards(text: String): ImportResult? {
+        val incoming = try {
+            CustomDeck.decode(text)
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+        val known = customCards.map { it.copy(text = it.text.trim()) }.toMutableSet()
+        var added = 0
+        var invalid = 0
+        incoming.forEach { raw ->
+            val draft = raw.copy(text = raw.text.trim())
+            if (known.add(draft)) {
+                customCards += draft
+                added++
+                if (CardRules.validate(draft) != null) invalid++
+            }
+        }
+        if (added > 0) persistCustomCards()
+        return ImportResult(added, invalid, incoming.size - added)
+    }
+
+    /** Message à partager : [intro], puis le paquet. */
+    fun shareText(intro: String): String = intro + "\n\n" + CustomDeck.encode(customCards)
+
+    private fun persistCustomCards() {
+        customStore.save(customCards.toList())
+        customCardsLost = false
+    }
+
+    private fun playableCustomCards(): List<CardDraft> = customCards.filter { CardRules.validate(it) == null }
 
     private fun go(target: Screen) {
         screen = target
@@ -159,9 +242,9 @@ class AbwarViewModel(application: Application, private val saved: SavedStateHand
         saved[KEY_NAMES] = ArrayList(playerNames)
     }
 
-    private fun createEngine(difficulty: Difficulty, seed: Long): GameEngine {
+    private fun createEngine(difficulty: Difficulty, seed: Long, custom: List<CardDraft>): GameEngine {
         val players = checkNotNull(players)
-        val engine = GameEngine(cards, players, difficulty, Random(seed))
+        val engine = GameEngine(officialCards + CustomDeck.toCards(custom), players, difficulty, Random(seed))
         this.engine = engine
         playerOrder = players.names
         deckSize = engine.deckSize
@@ -172,15 +255,21 @@ class AbwarViewModel(application: Application, private val saved: SavedStateHand
         return engine
     }
 
-    /** Rejoue la partie sauvegardée : même graine, même nombre de tirages, mêmes scores. */
+    /**
+     * Rejoue la partie sauvegardée : même graine, mêmes cartes perso, même nombre de tirages, mêmes scores.
+     * Si les cartes perso relues ne sont plus celles du début de partie, le rejeu serait faux : retour à l'accueil.
+     */
     private fun restoreGame() {
         val difficulty = saved.get<String>(KEY_DIFFICULTY)?.let(Difficulty::valueOf)
         val seed = saved.get<Long>(KEY_SEED)
-        if (players == null || difficulty == null || seed == null) {
+        val custom = playableCustomCards()
+        if (players == null || difficulty == null || seed == null ||
+            saved.get<Int>(KEY_CUSTOM) != CustomDeck.encode(custom).hashCode()
+        ) {
             go(Screen.SETUP)
             return
         }
-        val engine = createEngine(difficulty, seed)
+        val engine = createEngine(difficulty, seed, custom)
         val savedScores = saved.get<IntArray>(KEY_SCORES)
         playerOrder.forEachIndexed { i, name -> engine.addSips(name, savedScores?.getOrNull(i) ?: 0) }
         playerOrder.forEach { scores[it] = engine.score(it) }
@@ -209,5 +298,6 @@ class AbwarViewModel(application: Application, private val saved: SavedStateHand
         const val KEY_SEED = "seed"
         const val KEY_DRAWN = "drawn"
         const val KEY_SCORES = "scores"
+        const val KEY_CUSTOM = "custom_cards_hash"
     }
 }

@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import io.github.snowballe.abwar.ui.AbwarTheme
+import io.github.snowballe.abwar.ui.CardsScreen
 import io.github.snowballe.abwar.ui.DifficultyScreen
 import io.github.snowballe.abwar.ui.EndScreen
 import io.github.snowballe.abwar.ui.GameScreen
@@ -20,7 +21,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AbwarTheme {
-                BackHandler(enabled = viewModel.screen == Screen.DIFFICULTY || viewModel.screen == Screen.END) {
+                BackHandler(enabled = viewModel.screen in BACK_TO_SETUP) {
                     viewModel.back()
                 }
                 when (viewModel.screen) {
@@ -28,8 +29,14 @@ class MainActivity : ComponentActivity() {
                     Screen.DIFFICULTY -> DifficultyScreen(viewModel)
                     Screen.GAME -> GameScreen(viewModel)
                     Screen.END -> EndScreen(viewModel)
+                    Screen.CARDS -> CardsScreen(viewModel)
                 }
             }
         }
+    }
+
+    private companion object {
+        /** Écrans d'où la touche retour ramène à l'accueil (le jeu demande une confirmation). */
+        val BACK_TO_SETUP = setOf(Screen.DIFFICULTY, Screen.END, Screen.CARDS)
     }
 }

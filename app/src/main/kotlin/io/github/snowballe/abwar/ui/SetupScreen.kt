@@ -141,7 +141,9 @@ fun SetupScreen(viewModel: AbwarViewModel) {
         ) {
             Text(stringResource(R.string.play), fontSize = 20.sp, fontWeight = FontWeight.Black)
         }
-        Spacer(Modifier.height(16.dp))
+        TextButton(onClick = viewModel::openCards, modifier = Modifier.padding(vertical = 4.dp)) {
+            Text(stringResource(R.string.my_cards_button, viewModel.customCards.size), color = Color.White)
+        }
     }
 
     // Un joueur ajouté prend le focus : on peut taper son nom tout de suite.

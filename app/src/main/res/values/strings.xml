@@ -45,4 +45,87 @@
         <item quantity="many">%1$d gorgées bues</item>
         <item quantity="other">%1$d gorgées bues</item>
     </plurals>
+    <string name="back">Retour</string>
+    <string name="my_cards_button">Mes cartes (%1$d)</string>
+    <string name="cards_title">MES CARTES (%1$d)</string>
+    <string name="cards_file_lost">Le fichier de tes cartes était illisible : il a été mis de côté et la liste repart de zéro.</string>
+    <string name="cards_empty_title">Pas encore de carte perso</string>
+    <string name="cards_empty_text">Écris tes propres cartes : elles se mélangent aux cartes officielles à chaque partie.</string>
+    <string name="cards_new">NOUVELLE CARTE</string>
+    <string name="cards_share">Partager mes cartes</string>
+    <string name="cards_share_intro">Mes cartes Abwar, à coller dans l\'appli (Mes cartes, puis Importer) :</string>
+    <string name="cards_import">Importer</string>
+    <string name="cards_import_title">Importer des cartes</string>
+    <string name="cards_import_text">Colle ici le message reçu d\'un ami. Les cartes que tu as déjà ne sont pas ajoutées deux fois.</string>
+    <string name="cards_import_hint">Message à coller</string>
+    <string name="cards_paste">Coller</string>
+    <string name="cards_import_failed">Ce texte ne contient pas de cartes Abwar lisibles.</string>
+    <string name="cards_import_nothing_new">Rien de nouveau : tu as déjà toutes ces cartes.</string>
+    <plurals name="cards_imported">
+        <item quantity="one">%1$d carte ajoutée</item>
+        <item quantity="many">%1$d cartes ajoutées</item>
+        <item quantity="other">%1$d cartes ajoutées</item>
+    </plurals>
+    <plurals name="cards_imported_invalid">
+        <item quantity="one">dont %1$d à corriger</item>
+        <item quantity="many">dont %1$d à corriger</item>
+        <item quantity="other">dont %1$d à corriger</item>
+    </plurals>
+    <plurals name="cards_imported_duplicates">
+        <item quantity="one">%1$d déjà présente</item>
+        <item quantity="many">%1$d déjà présentes</item>
+        <item quantity="other">%1$d déjà présentes</item>
+    </plurals>
+    <string name="cards_deleted">Carte supprimée</string>
+    <string name="cards_undo">Annuler</string>
+    <string name="cards_edit">Modifier la carte</string>
+    <string name="cards_delete">Supprimer la carte</string>
+    <string name="cards_not_played">Pas jouée : %1$s</string>
+    <plurals name="cards_rule_badge">
+        <item quantity="one">Règle pendant %1$d carte</item>
+        <item quantity="many">Règle pendant %1$d cartes</item>
+        <item quantity="other">Règle pendant %1$d cartes</item>
+    </plurals>
+    <string name="cards_new_title">NOUVELLE CARTE</string>
+    <string name="cards_edit_title">MODIFIER LA CARTE</string>
+    <string name="cards_text_hint">Idée : un joueur boit autant de gorgées que de verres vides sur la table.</string>
+    <string name="cards_length">%1$d / %2$d</string>
+    <string name="cards_add_player">Un joueur</string>
+    <string name="cards_add_sips">Des gorgées</string>
+    <string name="cards_tags_help">Les boutons placent un joueur tiré au sort ou un nombre de gorgées à l\'endroit du curseur.</string>
+    <string name="cards_tag_player">joueur</string>
+    <string name="cards_tag_sips">gorgées</string>
+    <string name="cards_lasting">Règle qui dure</string>
+    <string name="cards_lasting_help">La carte reste affichée dans les règles pendant plusieurs cartes.</string>
+    <plurals name="cards_duration">
+        <item quantity="one">%1$d carte</item>
+        <item quantity="many">%1$d cartes</item>
+        <item quantity="other">%1$d cartes</item>
+    </plurals>
+    <string name="cards_preview">APERÇU</string>
+    <string name="cards_empty_hint">Écris le texte de ta carte : l\'aperçu s\'affiche ici.</string>
+    <string name="cards_save">ENREGISTRER</string>
+    <string name="cards_discard_title">Abandonner les modifications ?</string>
+    <string name="cards_discard">Abandonner</string>
+    <string name="cards_keep_editing">Continuer</string>
+    <string name="cards_error_empty">la carte est vide.</string>
+    <string name="cards_error_too_long" tools:ignore="PluralsCandidate">Trop long : %1$d caractères au maximum.</string>
+    <string name="cards_error_too_many_players" tools:ignore="PluralsCandidate">Pas plus de %1$d joueurs par carte.</string>
+    <string name="cards_error_malformed">On dirait un marqueur abîmé : « %1$s ». Efface-le et utilise les boutons Un joueur ou Des gorgées.</string>
+    <string name="cards_error_duration" tools:ignore="PluralsCandidate">Une règle dure de %1$d à %2$d cartes.</string>
+    <string-array name="cards_preview_players">
+        <item>Paul</item>
+        <item>Léa</item>
+        <item>Max</item>
+    </string-array>
+    <string name="cards_help">Aide</string>
+    <string name="cards_help_title">Comment ça marche</string>
+    <string name="cards_help_ok">Compris</string>
+    <string-array name="cards_help_points">
+        <item>« Un joueur » place un joueur tiré au hasard dans la partie. Plusieurs joueurs dans une même carte sont toujours des personnes différentes (3 au maximum).</item>
+        <item>« Des gorgées » place un nombre de gorgées qui dépend de la difficulté choisie au début de la partie.</item>
+        <item>« Règle qui dure » garde la carte dans la colonne des règles pendant le nombre de cartes choisi.</item>
+        <item>« Partager mes cartes » les envoie par message. Ton pote copie le message, ouvre Mes cartes, touche Importer et colle.</item>
+        <item>Après un import, rien à retoucher : les joueurs et les gorgées sont déjà dans les cartes.</item>
+    </string-array>
 </resources>

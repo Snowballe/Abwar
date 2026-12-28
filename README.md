@@ -24,7 +24,11 @@ Prérequis : JDK 17 ou plus, SDK Android (plateforme 37.2), `sdk.dir` dans `loca
 
 ## Ajouter des cartes
 
-Dans `questions.json`, une entrée par carte :
+**Dans l'appli**, sans rien connaître au code : accueil › « Mes cartes ». Les boutons « + Un joueur » et
+« + Des gorgées » placent les marqueurs, l'aperçu montre la carte telle qu'elle sortira. Les cartes perso se
+mélangent aux officielles ; « Partager mes cartes » les envoie par message, « Importer » ajoute celles d'un pote.
+
+**Dans le paquet officiel** : `questions.json`, une entrée par carte :
 
 ```json
 { "id": 131, "question": "%plr% bois %gog% gorgées", "backgroundColor": null, "backgroundAsset": null }
