@@ -718,5 +718,463 @@
     "question": "Les développeurs du jeu boivent %gog% chacun",
     "backgroundColor": null,
     "backgroundAsset": null
+  },
+  {
+    "id": 130,
+    "question": "Tout le monde pointe du doigt en même temps : qui finirait la soirée à raconter sa vie à un inconnu ? L'élu boit %gog% gorgées"
+  },
+  {
+    "id": 131,
+    "question": "Qui serait le premier à mourir dans un film d'horreur ? Votez en même temps, le premier cadavre boit %gog% gorgées"
+  },
+  {
+    "id": 132,
+    "question": "Qui ment le plus mal ? Votez, le désigné boit %gog% gorgées et plus personne ne le croit jusqu'à la fin de la partie"
+  },
+  {
+    "id": 133,
+    "question": "Qui dit « ce soir je bois pas » et finit toujours en PLS ? Votez, le mytho boit %gog% gorgées"
+  },
+  {
+    "id": 134,
+    "question": "Entre %plr% et %plr%, lequel de vous deux ferait le pire parent ? Votez, le perdant boit %gog% gorgées"
+  },
+  {
+    "id": 135,
+    "question": "Qui a le pire goût en mecs ou en meufs ? Votez, le désigné boit %gog% gorgées et a 10 secondes pour se défendre"
+  },
+  {
+    "id": 136,
+    "question": "Qui a le pire ex du groupe ? Votez, le gagnant boit %gog% gorgées en hommage à cette erreur"
+  },
+  {
+    "id": 137,
+    "question": "Ceux qui ont déjà fait semblant de connaître une chanson en soirée boivent %gog% gorgées"
+  },
+  {
+    "id": 138,
+    "question": "Ceux qui ont déjà fini les fonds de verre des autres en fin de soirée distribuent %gog% gorgées, faut pas gâcher !"
+  },
+  {
+    "id": 139,
+    "question": "Ceux qui ont déjà fait pipi dans des endroits incongrus boivent %gog% gorgées"
+  },
+  {
+    "id": 140,
+    "question": "Ceux qui ont déjà eu un crush sur un prof boivent %gog% gorgées"
+  },
+  {
+    "id": 141,
+    "question": "Ceux qui ont déjà inventé une excuse pour esquiver une soirée de ce groupe boivent deux fois %gog% gorgées, traîtres"
+  },
+  {
+    "id": 142,
+    "question": "Ceux qui ont déjà vomi devant quelqu'un qu'ils voulaient pécho boivent %gog% gorgées"
+  },
+  {
+    "id": 143,
+    "question": "Ceux qui se sont déjà fait recaler à l'entrée d'une boîte boivent %gog% gorgées"
+  },
+  {
+    "id": 144,
+    "question": "Ceux qui ont déjà oublié le prénom de quelqu'un avec qui ils ont couché boivent %gog% gorgées"
+  },
+  {
+    "id": 145,
+    "question": "Ceux qui ont déjà menti sur leur nombre de partenaires boivent %gog% gorgées"
+  },
+  {
+    "id": 146,
+    "question": "Ceux qui ont déjà dragué quelqu'un de la famille d'un pote boivent %gog% gorgées"
+  },
+  {
+    "id": 147,
+    "question": "Ceux qui se sont déjà endormis pendant l'acte (ou ont vu l'autre s'endormir) boivent %gog% gorgées"
+  },
+  {
+    "id": 148,
+    "question": "Ceux qui ont déjà embrassé quelqu'un dans cette pièce, en dehors de leur couple actuel, boivent %gog% gorgées"
+  },
+  {
+    "id": 149,
+    "question": "%plr%, fais une déclaration d'amour enflammée à l'objet le plus moche de la pièce, sinon bois %gog% gorgées"
+  },
+  {
+    "id": 150,
+    "question": "%plr%, vends-nous la bouteille la plus proche comme un présentateur de télé-achat. Si personne ne l'achète, tu bois %gog% gorgées"
+  },
+  {
+    "id": 151,
+    "question": "%plr%, fais ta meilleure imitation de %plr%. Si la victime trouve ça ressemblant, distribue %gog% gorgées, sinon bois-les"
+  },
+  {
+    "id": 152,
+    "question": "%plr%, fais un compliment sincère à chaque joueur sans répéter la qualité d'un autre personne. Si tu sèches, tu bois %gog% gorgées"
+  },
+  {
+    "id": 153,
+    "question": "%plr%, fais un massage des épaules à %plr% pendant 30 secondes. Celui qui refuse boit %gog% gorgées"
+  },
+  {
+    "id": 154,
+    "question": "%plr% et %plr%, bataille de pouces. Le perdant boit %gog% gorgées, celui qui refuse aussi"
+  },
+  {
+    "id": 155,
+    "question": "%plr% et %plr%, battle de vannes, trois chacun. Le groupe vote, le perdant boit %gog% gorgées"
+  },
+  {
+    "id": 156,
+    "question": "%plr% et %plr% poussent chacun leur meilleur cri de dinosaure, %plr% juge, le perdant boit %gog% gorgées"
+  },
+  {
+    "id": 157,
+    "question": "%plr% et %plr%, citez chacun votre tour une marque de fromage. Le premier qui sèche ou répète boit %gog% gorgées"
+  },
+  {
+    "id": 158,
+    "question": "Gofio ! Jusqu'à la fin de la partie, celui qui rote crie « Gofio ! » : tout le monde pose son pouce tendu sur le front, poing fermé. Le dernier à le faire boit %gog% gorgées"
+  },
+  {
+    "id": 159,
+    "question": "%plr% est le maître du nez : quand il pose un doigt sur son nez, le dernier à l'imiter boit %gog% gorgées. Valable jusqu'à la fin de la partie"
+  },
+  {
+    "id": 160,
+    "question": "Pendant 5 cartes, %plr% est le maître des questions : quiconque répond à une de ses questions boit %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 161,
+    "question": "Pendant 10 cartes, %plr% est le copilote de %plr% : quand l'un boit, l'autre boit aussi",
+    "durationCards": 10
+  },
+  {
+    "id": 162,
+    "question": "Pendant 5 cartes, %plr% finit chacune de ses phrases par « comme dirait ma grand-mère ». Oubli : %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 163,
+    "question": "Pendant 5 cartes, on trinque en se regardant dans les yeux. Celui qui a le malheur de ne pas le faire boit %gog% gorgées et se tape sept ans de mauvais sexe",
+    "durationCards": 5
+  },
+  {
+    "id": 164,
+    "question": "Les excuses pourries pour ne pas venir à une soirée, %plr% commence, celui qui sèche ou répète boit %gog% gorgées"
+  },
+  {
+    "id": 165,
+    "question": "Les trucs qu'on trouve dans le sac d'une mamie, %plr% commence, celui qui sèche ou répète boit %gog% gorgées"
+  },
+  {
+    "id": 166,
+    "question": "Les positions sexuelles, %plr% commence. Les inventions sont acceptées si le groupe rit, sinon c'est %gog% gorgées"
+  },
+  {
+    "id": 167,
+    "question": "%plr%, désigne le joueur le plus mal sapé ce soir. Il boit %gog% gorgées et peut se venger en t'en distribuant autant"
+  },
+  {
+    "id": 168,
+    "question": "%plr%, balance l'histoire la plus gênante que tu connais sur %plr%. Pour t'en empêcher, il/elle doit boire %gog% gorgées"
+  },
+  {
+    "id": 169,
+    "question": "Le groupe désigne celui qui se croit le plus drôle. Il raconte une blague : si personne ne rit, il boit %gog% gorgées"
+  },
+  {
+    "id": 170,
+    "question": "%plr%, quel plat cuisiné par quelqu'un ici était le plus immonde ? Le chef boit %gog% gorgées"
+  },
+  {
+    "id": 171,
+    "question": "Qui a le plus de chances de finir la soirée en pleurant sur son ex ? Votez en même temps, le désigné boit %gog% gorgées"
+  },
+  {
+    "id": 172,
+    "question": "Qui raconte le plus de mythos en soirée ? Votez, le baron du mytho boit %gog% gorgées"
+  },
+  {
+    "id": 173,
+    "question": "Qui a le plus de chances d'avoir une sextape qui traîne quelque part ? Votez, le désigné boit %gog% gorgées"
+  },
+  {
+    "id": 174,
+    "question": "Pendant 5 cartes, %plr% est la recrue de %plr% : il remplit ses verres et lui répond « Oui capichef ! » à chaque fois. Refus ou oubli : %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 175,
+    "question": "Pendant 3 cartes, les couples n'ont plus le droit de se parler. Le premier qui craque boit %gog% gorgées",
+    "durationCards": 3
+  },
+  {
+    "id": 176,
+    "question": "Pendant 5 cartes, pour aller aux toilettes, il faut demander la permission à %plr% en l'appelant « Messire ». Oubli : %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 177,
+    "question": "Pendant 5 cartes, interdit de boire sans avoir trinqué avec quelqu'un. Oubli : %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 178,
+    "question": "Pendant 5 cartes, %plr% est le juge : une fois par carte, il peut annuler les gorgées de qui il veut",
+    "durationCards": 5
+  },
+  {
+    "id": 179,
+    "question": "Pendant 4 cartes, les célibataires peuvent renvoyer leurs gorgées au couple de leur choix",
+    "durationCards": 4
+  },
+  {
+    "id": 180,
+    "question": "Pendant 5 cartes, quiconque prononce le mot « ex » boit %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 181,
+    "question": "Pendant 5 cartes, %plr% et %plr% se tiennent la main. Celui qui lâche ou refuse boit %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 182,
+    "question": "Pendant 5 cartes, %plr% s'assoit sur les genoux de %plr%. Celui qui refuse boit %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 183,
+    "question": "Les couples, dites en même temps qui a dit « je t'aime » en premier. Si vous n'êtes pas d'accord, %gog% gorgées chacun"
+  },
+  {
+    "id": 184,
+    "question": "%plr%, imite ton ou ta partenaire quand il/elle fait la gueule. Célibataire ? Imite ton ex. Refus : %gog% gorgées"
+  },
+  {
+    "id": 185,
+    "question": "Les couples, notez chacun votre dernière fois sur 10 en même temps. Plus de 2 points d'écart : %gog% gorgées chacun",
+    "minDifficulty": "HARD"
+  },
+  {
+    "id": 186,
+    "question": "Les couples, l'endroit le plus improbable où vous l'avez fait. Le groupe vote le plus fou, ce couple distribue %gog% gorgées. Refus : %gog% gorgées"
+  },
+  {
+    "id": 187,
+    "question": "Si ton ou ta partenaire est déjà sorti(e) avec quelqu'un dans cette pièce, bois %gog% gorgées"
+  },
+  {
+    "id": 188,
+    "question": "Ceux qui ont déjà fouillé le téléphone de leur partenaire boivent %gog% gorgées, bande de gens en insécurité"
+  },
+  {
+    "id": 189,
+    "question": "Qui a le plus de chances d'être encore célib à 40 ans ? Votez, le désigné boit %gog% gorgées"
+  },
+  {
+    "id": 190,
+    "question": "Ceux qui ont déjà couché le premier soir avec un match d'appli boivent %gog% gorgées"
+  },
+  {
+    "id": 191,
+    "question": "Ceux qui ont déjà eu un plan cul qui a fini en drame boivent %gog% gorgées"
+  },
+  {
+    "id": 192,
+    "question": "Ceux qui ont déjà matché avec quelqu'un de ce groupe boivent %gog% gorgées"
+  },
+  {
+    "id": 193,
+    "question": "Les célibataires distribuent %gog% gorgées aux couples, pour toutes les soirées où vous êtes partis à 23h"
+  },
+  {
+    "id": 194,
+    "question": "Les couples racontent leur rencontre en 10 secondes. Les célibs votent pour l'histoire la plus nulle, ce couple boit %gog% gorgées"
+  },
+  {
+    "id": 195,
+    "question": "Les célibs votent pour le couple le plus chaud, les couples pour le célib le plus chaud. Les élus distribuent %gog% gorgées"
+  },
+  {
+    "id": 196,
+    "question": "Les anciens de l'armée racontent leur pire corvée. Le groupe vote, la plus dégueu distribue %gog% gorgées"
+  },
+  {
+    "id": 197,
+    "question": "Débat express : ingé, BTS ou armée, quel parcours est le plus surcoté ? Interdit de voter pour le sien, le camp le plus désigné boit %gog% gorgées"
+  },
+  {
+    "id": 198,
+    "question": "%plr%, avec qui ici tu ne partirais jamais en vacances ? Il boit %gog% gorgées, et toi aussi"
+  },
+  {
+    "id": 199,
+    "question": "Qui serait le plus à même d'être un vrai soupeur ? Votez en même temps, le désigné boit %gog% gorgées"
+  },
+  {
+    "id": 200,
+    "question": "%plr%, défends le point de vue des soupeurs pendant 30 secondes sans rire. Si tu craques, %gog% gorgées"
+  },
+  {
+    "id": 201,
+    "question": "Soupeur ou pas soupeur : %plr% décrit sa baguette idéale. Si le groupe juge que c'est louche, il boit %gog% gorgées"
+  },
+  {
+    "id": 202,
+    "question": "Pour 1 million d'euros, tu fais une soupe ? Ceux qui disent oui boivent %gog% gorgées. Ceux qui hésitent boivent le double"
+  },
+  {
+    "id": 203,
+    "question": "Le dernier à avoir mangé du pain aujourd'hui est suspect de soupage : il boit %gog% gorgées"
+  },
+  {
+    "id": 204,
+    "question": "Pendant 5 cartes, le pain est interdit. Le premier qui dit « pain », « baguette » ou « soupe » boit %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 205,
+    "question": "%plr% et %plr% ouvrent un restaurant pour soupeurs : trouvez le nom et le slogan. Le groupe vote, le perdant boit %gog% gorgées"
+  },
+  {
+    "id": 206,
+    "question": "Qui a le plus de chances de finir en garde à vue ce soir ? Votez, le désigné boit %gog% gorgées"
+  },
+  {
+    "id": 207,
+    "question": "Qui a le pire historique de recherche ? Votez, le désigné boit %gog% gorgées"
+  },
+  {
+    "id": 208,
+    "question": "Qui survivrait le moins longtemps sans téléphone sur une île déserte ? Votez, le désigné boit %gog% gorgées"
+  },
+  {
+    "id": 209,
+    "question": "Qui a déjà menti sur son CV de la façon la plus grave ? Votez, le désigné boit %gog% gorgées ou avoue le mensonge"
+  },
+  {
+    "id": 210,
+    "question": "Qui serait le gourou de la secte du groupe ? Votez, le gourou distribue %gog% gorgées à ses fidèles"
+  },
+  {
+    "id": 211,
+    "question": "Qui a la plus grosse collection de screens compromettants sur les autres ? Votez, le désigné distribue %gog% gorgées ou en montre un"
+  },
+  {
+    "id": 212,
+    "question": "Qui serait le pire parent ? Votez, le désigné boit %gog% gorgées et dit le prénom de son futur gosse"
+  },
+  {
+    "id": 213,
+    "question": "Pendant 5 cartes, tout le monde parle avec l'accent corse. Le premier qui l'oublie boit %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 214,
+    "question": "Pendant 5 cartes, tout le monde parle avec l'accent du Sud. Le premier qui l'oublie boit %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 215,
+    "question": "Pendant 5 cartes, %plr% est muet. S'il parle, il boit %gog% gorgées. Il peut communiquer en mimes",
+    "durationCards": 5
+  },
+  {
+    "id": 216,
+    "question": "Pendant 3 cartes, %plr% est la mascotte : il doit applaudir à chaque fois que quelqu'un boit",
+    "durationCards": 3
+  },
+  {
+    "id": 217,
+    "question": "Pendant 5 cartes, %plr% est un piège à questions : celui qui lui pose une question, n'importe laquelle, boit %gog% gorgées. À lui de pousser les autres à lui en poser",
+    "durationCards": 5
+  },
+  {
+    "id": 218,
+    "question": "Pendant 4 cartes, tout le monde termine ses phrases par « chef ». Les oublis, %gog% gorgées",
+    "durationCards": 4
+  },
+  {
+    "id": 219,
+    "question": "Les ingés boivent %gog% gorgées pour toutes les fois où ils ont dit « en vrai c'est pas si compliqué »"
+  },
+  {
+    "id": 220,
+    "question": "Les BTS distribuent %gog% gorgées : deux ans, un diplôme, déjà au boulot pendant que les ingés font des TD"
+  },
+  {
+    "id": 221,
+    "question": "Les militaires boivent %gog% gorgées puis récitent le grade de tout le monde ici, inventé si besoin"
+  },
+  {
+    "id": 222,
+    "question": "Ceux qui ont déjà dormi en cours ou en garde boivent %gog% gorgées. Ronflé : le double"
+  },
+  {
+    "id": 223,
+    "question": "Qui a le diplôme le plus inutile du groupe ? Votez, le désigné boit %gog% gorgées"
+  },
+  {
+    "id": 224,
+    "question": "Ceux qui ont déjà triché à un examen boivent %gog% gorgées. Ceux qui ont été pris boivent le double"
+  },
+  {
+    "id": 225,
+    "question": "Pendant 5 cartes, langage militaire obligatoire : on dit « affirmatif » et « négatif » au lieu de oui et non. Chaque oubli, %gog% gorgées",
+    "durationCards": 5
+  },
+  {
+    "id": 226,
+    "question": "Ne plus jamais boire d'alcool ou ne plus jamais manger de fromage ? La minorité boit %gog% gorgées"
+  },
+  {
+    "id": 227,
+    "question": "Revivre ton pire date ou ton pire oral d'exam ? La minorité boit %gog% gorgées"
+  },
+  {
+    "id": 228,
+    "question": "%plr% boit %gog% gorgées. Pas de raison. Il sait ce qu'il a fait"
+  },
+  {
+    "id": 229,
+    "question": "Le plus bourré de la table boit de l'eau. Oui, toi. Les autres boivent %gog% gorgées à sa place pour garder l'équilibre"
+  },
+  {
+    "id": 230,
+    "question": "Celui qui a le plus de notifications non lues boit %gog% gorgées. Réponds à ta mère"
+  },
+  {
+    "id": 231,
+    "question": "%plr% chante le début d'une chanson, les autres doivent continuer. Ceux qui ne savent pas boivent %gog% gorgées"
+  },
+  {
+    "id": 232,
+    "question": "Le premier qui touche le sol avec la main distribue %gog% gorgées. Le dernier les boit"
+  },
+  {
+    "id": 233,
+    "question": "Pierre-feuille-ciseaux géant : tout le monde contre %plr%. Ceux qui perdent contre lui boivent %gog% gorgées"
+  },
+  {
+    "id": 234,
+    "question": "Les couples : chacun dit en même temps la date de votre premier bisou. Si ça ne colle pas, buvez %gog% gorgées chacun"
+  },
+  {
+    "id": 235,
+    "question": "Les célibataires qui ont swipé quelqu'un cette semaine boivent %gog% gorgées. Match : le double"
+  },
+  {
+    "id": 236,
+    "question": "Le célibataire le plus récent distribue %gog% gorgées aux couples, pour la peine"
+  },
+  {
+    "id": 237,
+    "question": "Ceux qui étaient là aux 18 ans de Mathis distribuent %gog% gorgées. Ceux qui n'en gardent aucun souvenir boivent le double"
+  },
+  {
+    "id": 238,
+    "question": "Hommage au spear de Simon sur la table de Kéraudy : %plr% la rejoue en mime. Si personne ne trouve, il boit %gog% gorgées"
   }
 ]
