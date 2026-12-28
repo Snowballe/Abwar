@@ -18,20 +18,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
@@ -55,6 +50,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -113,6 +109,8 @@ fun GameScreen(viewModel: AbwarViewModel) {
     var panelOpen by rememberSaveable { mutableStateOf(false) }
     var joining by rememberSaveable { mutableStateOf(false) }
     var leaving by rememberSaveable { mutableStateOf<String?>(null) }
+    // Joueurs dont les gorgées de la carte ont été comptées d'un tap : remis à zéro à chaque carte.
+    var counted by rememberSaveable(viewModel.cardNumber) { mutableStateOf(emptyList<String>()) }
     BackHandler { confirmQuit = true }
 
     val drawn = viewModel.card
@@ -122,7 +120,19 @@ fun GameScreen(viewModel: AbwarViewModel) {
         label = "fond",
     )
     val panel: @Composable (wide: Boolean) -> Unit = { wide ->
-        PanelContent(viewModel, wide, onJoin = { joining = true }, onLeave = { leaving = it })
+        PanelContent(
+            viewModel,
+            wide,
+            cardSips = viewModel.card?.sips,
+            counted = counted,
+            onCount = { player, sips ->
+                val done = player in counted
+                viewModel.addSips(player, if (done) -sips else sips)
+                counted = if (done) counted - player else counted + player
+            },
+            onJoin = { joining = true },
+            onLeave = { leaving = it },
+        )
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -135,7 +145,7 @@ fun GameScreen(viewModel: AbwarViewModel) {
                         .fillMaxHeight()
                         .fillMaxWidth(0.32f)
                         .background(AbwarColors.Scrim)
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)),
+                        .safePadding(WindowInsetsSides.End + WindowInsetsSides.Vertical),
                 ) { panel(false) }
             }
         } else {
@@ -184,7 +194,7 @@ private fun CardArea(viewModel: AbwarViewModel, onQuit: () -> Unit, onPanel: (()
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .safePadding(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 TopBar(viewModel, onQuit, onPanel)
@@ -280,13 +290,13 @@ private fun NextBand(landscape: Boolean, onClick: () -> Unit) {
     val shape = if (landscape) RoundedCornerShape(percent = 50) else RectangleShape
     Box(
         Modifier
-            .then(if (landscape) Modifier.navigationBarsPadding().padding(start = 32.dp, end = 24.dp, bottom = 12.dp) else Modifier)
+            .then(if (landscape) Modifier.safePadding(WindowInsetsSides.Bottom).padding(start = 32.dp, end = 24.dp, bottom = 12.dp) else Modifier)
             .fillMaxWidth()
             .clip(shape)
             .background(Color.White)
             .clickable(role = Role.Button, onClick = onClick)
-            .then(if (landscape) Modifier else Modifier.navigationBarsPadding())
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .then(if (landscape) Modifier else Modifier.safePadding(WindowInsetsSides.Bottom))
+            .safePadding(WindowInsetsSides.Horizontal)
             .heightIn(min = if (landscape) 60.dp else 72.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -315,7 +325,15 @@ private fun PanelSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
 
 /** Scores des joueurs présents, « + joueur », puis règles en cours. */
 @Composable
-private fun PanelContent(viewModel: AbwarViewModel, wide: Boolean, onJoin: () -> Unit, onLeave: (String) -> Unit) {
+private fun PanelContent(
+    viewModel: AbwarViewModel,
+    wide: Boolean,
+    cardSips: Int?,
+    counted: List<String>,
+    onCount: (player: String, sips: Int) -> Unit,
+    onJoin: () -> Unit,
+    onLeave: (String) -> Unit,
+) {
     LazyColumn(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = if (wide) 0.dp else 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -327,6 +345,10 @@ private fun PanelContent(viewModel: AbwarViewModel, wide: Boolean, onJoin: () ->
                 player,
                 viewModel.scores[player] ?: 0,
                 showLeave = wide,
+                stacked = !wide,
+                cardSips = cardSips,
+                counted = player in counted,
+                onCount = { cardSips?.let { onCount(player, it) } },
                 onChange = { viewModel.addSips(player, it) },
                 onLeave = { onLeave(player) },
             )
@@ -355,10 +377,24 @@ private fun SidebarTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Un appui long sur le nom fait partir le joueur ; en portrait, une croix le propose aussi. */
+/**
+ * Un appui long sur le nom fait partir le joueur ; en portrait, une croix le propose aussi. Quand la
+ * carte donne des gorgées, « +N » les compte d'un tap, et un second tap annule. [stacked] met le nom
+ * sur sa propre ligne, au-dessus des boutons.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ScoreRow(player: String, score: Int, showLeave: Boolean, onChange: (Int) -> Unit, onLeave: () -> Unit) {
+private fun ScoreRow(
+    player: String,
+    score: Int,
+    showLeave: Boolean,
+    stacked: Boolean,
+    cardSips: Int?,
+    counted: Boolean,
+    onCount: () -> Unit,
+    onChange: (Int) -> Unit,
+    onLeave: () -> Unit,
+) {
     val addLabel = stringResource(R.string.add_sip, player)
     val removeLabel = stringResource(R.string.remove_sip, player)
     val leaveLabel = stringResource(R.string.leave_player, player)
@@ -367,7 +403,19 @@ private fun ScoreRow(player: String, score: Int, showLeave: Boolean, onChange: (
         containerColor = Color.White.copy(alpha = 0.2f),
         contentColor = Color.White,
     )
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    val name: @Composable (Modifier) -> Unit = { modifier ->
+        Text(
+            player,
+            color = Color.White,
+            fontSize = 16.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier
+                .combinedClickable(onClick = {}, onLongClick = onLeave, onLongClickLabel = leaveLabel)
+                .semantics { customActions = listOf(CustomAccessibilityAction(leaveLabel) { onLeave(); true }) },
+        )
+    }
+    val minus: @Composable () -> Unit = {
         FilledTonalIconButton(
             onClick = { onChange(-1) },
             colors = buttonColors,
@@ -375,18 +423,8 @@ private fun ScoreRow(player: String, score: Int, showLeave: Boolean, onChange: (
         ) {
             Text("−", fontSize = 20.sp, fontWeight = FontWeight.Black)
         }
-        Text(
-            player,
-            color = Color.White,
-            fontSize = 16.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .combinedClickable(onClick = {}, onLongClick = onLeave, onLongClickLabel = leaveLabel)
-                .semantics { customActions = listOf(CustomAccessibilityAction(leaveLabel) { onLeave(); true }) }
-                .padding(horizontal = 8.dp, vertical = 12.dp),
-        )
+    }
+    val scoreAndPlus: @Composable () -> Unit = {
         Text(
             "$score",
             color = Color.White,
@@ -403,11 +441,64 @@ private fun ScoreRow(player: String, score: Int, showLeave: Boolean, onChange: (
         ) {
             Text("+", fontSize = 20.sp, fontWeight = FontWeight.Black)
         }
+    }
+    if (stacked) {
+        // Panneau étroit du paysage : le nom a toute la largeur, les boutons passent dessous.
+        Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            name(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                minus()
+                Spacer(Modifier.width(4.dp))
+                scoreAndPlus()
+                Spacer(Modifier.weight(1f))
+                if (cardSips != null) CardSipsButton(player, cardSips, counted, onCount)
+            }
+        }
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        minus()
+        name(Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 12.dp))
+        scoreAndPlus()
+        if (cardSips != null) {
+            Spacer(Modifier.width(4.dp))
+            CardSipsButton(player, cardSips, counted, onCount)
+        }
         if (showLeave) {
             IconButton(onClick = onLeave) {
                 Icon(Icons.Default.Close, contentDescription = leaveLabel, tint = Color.White.copy(alpha = 0.8f))
             }
         }
+    }
+}
+
+/** « +N » : ajoute les gorgées de la carte ; une fois compté, « ✓ » atténué, et un tap annule. */
+@Composable
+private fun CardSipsButton(player: String, sips: Int, counted: Boolean, onClick: () -> Unit) {
+    val label = if (counted) {
+        pluralStringResource(R.plurals.undo_card_sips, sips, sips, player)
+    } else {
+        pluralStringResource(R.plurals.add_card_sips, sips, sips, player)
+    }
+    Box(
+        Modifier
+            .minimumInteractiveComponentSize()
+            .height(40.dp)
+            .widthIn(min = 48.dp)
+            .clip(RoundedCornerShape(percent = 50))
+            .background(if (counted) Color.White.copy(alpha = 0.12f) else Color.White)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label }
+            .padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            if (counted) "✓" else "+$sips",
+            color = if (counted) Color.White.copy(alpha = 0.6f) else AbwarColors.GreenDeep,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Black,
+            maxLines = 1,
+        )
     }
 }
 

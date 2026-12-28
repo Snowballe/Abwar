@@ -10,15 +10,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -151,7 +150,7 @@ private fun CardList(viewModel: AbwarViewModel, labels: TagLabels, onEdit: (Int)
     }
 
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
+    Column(Modifier.fillMaxSize().safePadding().padding(horizontal = 20.dp)) {
         Header(
             stringResource(R.string.cards_title, viewModel.customCards.size),
             onBack = viewModel::back,
@@ -212,7 +211,7 @@ private fun CardList(viewModel: AbwarViewModel, labels: TagLabels, onEdit: (Int)
             }
         }
     }
-    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 120.dp)) {
+    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safePadding(WindowInsetsSides.Bottom).padding(bottom = 120.dp)) {
         Snackbar(it, actionColor = AbwarColors.Green)
     }
     }
@@ -456,8 +455,7 @@ private fun CardEditor(
     Column(
         Modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
+            .safePadding()
             .imePadding()
             // Tout défile d'un bloc : en paysage, le clavier ne laisse presque rien à un bouton fixé en bas.
             .verticalScroll(rememberScrollState())

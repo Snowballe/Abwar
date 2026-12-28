@@ -28,6 +28,16 @@
     <string name="new_players">Changer les joueurs</string>
     <string name="add_sip">Une gorgée de plus pour %1$s</string>
     <string name="remove_sip">Une gorgée de moins pour %1$s</string>
+    <plurals name="add_card_sips">
+        <item quantity="one">Ajouter %1$d gorgée à %2$s</item>
+        <item quantity="many">Ajouter %1$d gorgées à %2$s</item>
+        <item quantity="other">Ajouter %1$d gorgées à %2$s</item>
+    </plurals>
+    <plurals name="undo_card_sips">
+        <item quantity="one">Annuler la gorgée ajoutée à %2$s</item>
+        <item quantity="many">Annuler les %1$d gorgées ajoutées à %2$s</item>
+        <item quantity="other">Annuler les %1$d gorgées ajoutées à %2$s</item>
+    </plurals>
     <plurals name="error_min_players">
         <item quantity="one">Il faut au moins %1$d joueur.</item>
         <item quantity="many">Il faut au moins %1$d joueurs.</item>

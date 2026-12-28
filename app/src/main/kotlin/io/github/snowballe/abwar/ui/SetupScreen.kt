@@ -3,9 +3,7 @@ package io.github.snowballe.abwar.ui
 import androidx.compose.foundation.Image
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -101,7 +99,7 @@ fun SetupScreen(viewModel: AbwarViewModel) {
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(AbwarColors.GreenDark, AbwarColors.GreenDeep)))
-            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .safePadding()
             .imePadding(),
     ) {
         if (maxWidth > maxHeight) {
