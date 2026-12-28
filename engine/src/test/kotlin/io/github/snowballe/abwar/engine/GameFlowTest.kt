@@ -62,6 +62,11 @@ class GameFlowTest {
         assertEquals(setOf(1), ids(Difficulty.EASY))
         assertEquals(setOf(1, 2), ids(Difficulty.MEDIUM))
         assertEquals(setOf(1, 2, 3), ids(Difficulty.HARD))
+        val notHard = listOf(Card(1, "Doux"), Card(4, "Pas en difficile", maxDifficulty = Difficulty.MEDIUM))
+        fun ids2(d: Difficulty) = drawAll(GameEngine(notHard, Players.of("A", "B", "Z"), d, Random(0))).map { it.card.id }.toSet()
+        assertEquals(setOf(1, 4), ids2(Difficulty.EASY))
+        assertEquals(setOf(1, 4), ids2(Difficulty.MEDIUM))
+        assertEquals(setOf(1), ids2(Difficulty.HARD))
     }
 
     @Test

@@ -955,7 +955,7 @@
   {
     "id": 185,
     "question": "Les couples, notez chacun votre dernière fois sur 10 en même temps. Plus de 2 points d'écart : %gog% gorgées chacun",
-    "minDifficulty": "HARD"
+    "maxDifficulty": "MEDIUM"
   },
   {
     "id": 186,

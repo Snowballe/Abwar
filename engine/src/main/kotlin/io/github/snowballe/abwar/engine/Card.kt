@@ -19,12 +19,15 @@ data class Card(
     val durationCards: Int? = null,
     /** Difficulté à partir de laquelle la carte peut sortir ; null : toutes. */
     val minDifficulty: Difficulty? = null,
+    /** Difficulté au-delà de laquelle la carte ne sort plus ; null : aucune limite. */
+    val maxDifficulty: Difficulty? = null,
 ) {
     init {
         require(durationCards == null || durationCards > 0) { "Carte $id : durationCards doit être positif" }
     }
 
-    fun playableAt(difficulty: Difficulty): Boolean = minDifficulty == null || difficulty >= minDifficulty
+    fun playableAt(difficulty: Difficulty): Boolean =
+        (minDifficulty == null || difficulty >= minDifficulty) && (maxDifficulty == null || difficulty <= maxDifficulty)
 
     /** La carte fait boire un verre entier : « cul sec », « finis ton verre ». */
     val bottomsUp: Boolean
